@@ -82,6 +82,19 @@ main{max-width:1080px}
 .study-mock-link:hover{text-decoration:underline}
 @media(max-width:540px){.study-modes{gap:6px}.study-mock-link{font-size:12px;padding:4px 9px}}
 @media print{.study-modes{display:none!important}}
+
+.question-toolbar{flex-wrap:wrap}
+.question-toolbar .stats{min-width:145px;gap:6px}
+.question-tools{display:flex;gap:7px}
+.question-tools button,.question-footer button,.filter-summary button{min-height:40px}
+[data-reset-progress]:not(:disabled){color:#234d86;border-color:#a6bddd}
+.filter-summary{display:flex;align-items:center;gap:8px 12px;justify-content:space-between;flex-wrap:wrap;padding:7px 10px;margin:0 0 10px;border:1px solid #cfdaeb;background:#f3f7ff;border-radius:8px;font-size:.88rem}
+.filter-summary span{min-width:0;overflow-wrap:anywhere}
+.question-footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:15px}
+.question-footer .filter-summary{flex:1;min-width:min(100%,280px);margin:0}
+.focus-group #focus-old[aria-pressed=false]{background:transparent}
+.focus-group #focus-old[aria-pressed=false]:hover{background:#eef4ff}
+@media print{.filter-summary,.question-footer,.question-tools{display:none!important}}
 </style></head><body><main>
 <header class="study-header"><div><h1>Ôn thi CS544</h1><p>Đến Cloud Demos · 23/11/2026</p></div>
   <div class="study-modes">
@@ -102,7 +115,16 @@ main{max-width:1080px}
   </div>
 </aside><div class="study-content"><h2 class="study-active-label" id="active-topic"></h2>
 <section id="filters" class="filterbar" hidden aria-label="Bộ lọc câu hỏi"><div class="filtergrid"><label>Tìm nội dung hoặc mã câu<input id="search" type="search" placeholder="Kafka, quorums, Q3, mmap…"></label><select id="topic" hidden aria-hidden="true"><option value="all">Tất cả chủ đề</option></select><label>Nguồn<select id="source"><option value="all">Tất cả nguồn</option><option value="quiz1">Quiz 1</option><option value="quiz2">Quiz 2</option><option value="quiz3">Quiz 3</option><option value="old">Đề cũ GitLab</option><option value="anki">Anki → MCQ</option><option value="converted">Tự luận → MCQ</option></select></label><label>Tiến độ<select id="status"><option value="all">Tất cả câu</option><option value="unanswered">Chưa trả lời</option><option value="wrong">Câu làm sai</option><option value="flagged">Đánh dấu ôn lại</option></select></label><label>Thứ tự<select id="ordering"><option value="topic">Theo topic và dạng câu</option><option value="random">Trộn các nhóm trong topic</option></select></label></div><div class="filteractions"><button id="apply" class="primary">Áp dụng</button><button id="reset">Làm lại phần đang lọc</button></div><details class="scope"><summary>Phạm vi & nguồn câu hỏi</summary><p id="coverage"></p><p>Câu hỏi tiếng Anh, phần giải thích có thể bằng tiếng Việt hoặc theo tài liệu nguồn. Câu khác dữ kiện, cách hỏi hoặc giả định vẫn được giữ riêng. Các phần tự luận đã được đổi thành MCQ.</p><p id="scopeaudit"></p><p><a href="https://tyler.caraza-harter.com/cs544/f26/schedule.html" target="_blank" rel="noopener">Lịch học CS544 Fall 2026</a></p></details></section>
-<div class="question-toolbar"><div class="stats"><span id="position">Đang tải…</span><span id="score"></span></div><button id="filtertoggle" aria-expanded="false" aria-controls="filters">Bộ lọc</button></div><div class="track" aria-hidden="true"><i id="progress"></i></div><section id="card" class="mcq-list" aria-label="Danh sách câu hỏi"></section><div class="tip" id="savehint">Tự lưu tiến độ trên thiết bị</div><noscript>Cần bật JavaScript để luyện câu hỏi.</noscript></div></section>
+<div class="question-toolbar">
+  <div class="stats"><span id="position">Đang tải…</span><span id="score"></span></div>
+  <div class="question-tools"><button id="filtertoggle" aria-expanded="false" aria-controls="filters">Bộ lọc</button><button type="button" data-reset-progress>Reset tiến độ</button></div>
+</div>
+<div id="filter-summary" class="filter-summary" hidden><span data-filter-summary></span><button type="button" data-clear-filters>Bỏ lọc</button></div><div class="track" aria-hidden="true"><i id="progress"></i></div><section id="card" class="mcq-list" aria-label="Danh sách câu hỏi"></section>
+<div class="question-footer">
+  <div id="filter-footer" class="filter-summary" hidden><span data-filter-summary></span><button type="button" data-clear-filters>Bỏ lọc</button></div>
+  <button type="button" data-reset-progress>Reset tiến độ</button>
+</div>
+<div class="tip" id="savehint">Tự lưu tiến độ trên thiết bị</div><noscript>Cần bật JavaScript để luyện câu hỏi.</noscript></div></section>
 <section class="study-layout" id="flash-panel" role="tabpanel" aria-labelledby="flash-tab" hidden>
   <aside class="study-sidebar" aria-label="Deck Anki">
     <h2 class="sidebar-title">Deck Anki</h2>
@@ -200,7 +222,9 @@ function originals(q){const refs=sourceInfo(q).filter(r=>r.quote||r.image);if(!r
 function render(){
   score();
   updateTopicNav();
-  $('#position').textContent=order.length?order.length+' câu hỏi':'Không có câu phù hợp';
+  const fullCount=topicGroups.get($('#topic').value).length;
+  $('#position').textContent=order.length===fullCount?fullCount+' câu hỏi':order.length+'/'+fullCount+' câu hỏi';
+  updateFilterSummary();
   $('#card').innerHTML=order.length?order.map(renderQuestion).join(''):
     '<div class="empty"><h2>Không có câu trong bộ lọc này</h2><p>Chọn chủ đề khác hoặc đổi bộ lọc.</p></div>';
 }
@@ -334,13 +358,53 @@ function resetQuestions(questions,name,preserveQuestion){
   apply(false,preserveQuestion?order[index]?.id:undefined);
 }
 
+function setQuestionFilters(source='all'){
+  $('#source').value=source;
+  $('#status').value='all';
+  $('#search').value='';
+}
+
+function updateFilterSummary(){
+  const source=$('#source'), status=$('#status'), search=$('#search').value.trim();
+  const active=[];
+  if(source.value!=='all')active.push('Nguồn: '+source.selectedOptions[0].textContent);
+  if(status.value!=='all')active.push(status.selectedOptions[0].textContent);
+  if(search)active.push('Tìm: '+search);
+  const count=topicGroups.get($('#topic').value).length;
+  for(const label of document.querySelectorAll('[data-filter-summary]')){
+    label.parentElement.hidden=!active.length;
+    label.textContent='Đang xem '+order.length+'/'+count+' câu · '+active.join(' · ');
+  }
+}
+
+function clearQuestionFilters(){
+  setQuestionFilters();
+  apply(false);
+  window.scrollTo(0,0);
+}
+
+for(const button of document.querySelectorAll('[data-clear-filters]')){
+  button.onclick=clearQuestionFilters;
+}
+
+function progressScope(){
+  const topic=$('#topic').value;
+  if(topic==='focus'&&$('#source').value==='old'){
+    return {questions:focusExamQuestions,name:'Đề GitLab · 3 chủ đề'};
+  }
+  return {questions:topicGroups.get(topic),name:topicName(topic)};
+}
+
+for(const button of document.querySelectorAll('[data-reset-progress]')){
+  button.onclick=()=>{
+    const {questions,name}=progressScope();
+    resetQuestions(questions,name,false);
+  };
+}
+
 function selectTopic(id,source='all'){
   $('#topic').value=id;
-  if(id==='focus'){
-    $('#source').value=source;
-    $('#status').value='all';
-    $('#search').value='';
-  }
+  setQuestionFilters(source);
   $('#topic-toggle').setAttribute('aria-expanded','false');
   apply(false);
   window.scrollTo(0,0);
@@ -353,10 +417,16 @@ function updateTopicNav(){
   $('#focus-old-count').textContent=focusExamQuestions.length;
   $('#active-topic').textContent=examsOnly?'Đề GitLab · 3 chủ đề':topicName(current);
   $('#topic-toggle').textContent='Chủ đề · '+topicName(current);
+  const {questions:resettable,name}=progressScope();
+  const started=resettable.some(q=>get(q).graded||chosen(q).length);
+  for(const reset of document.querySelectorAll('[data-reset-progress]')){
+    reset.disabled=!started;
+    reset.setAttribute('aria-label','Reset tiến độ '+name);
+  }
   for(const [id,controls] of topicRows){
     const questions=topicGroups.get(id);
     const done=questions.filter(q=>get(q).graded).length;
-    controls.label.setAttribute('aria-current',String(id===current));
+    controls.label.setAttribute('aria-current',String(id===current&&!examsOnly));
     controls.count.textContent=done+'/'+questions.length;
     controls.count.setAttribute('aria-label',done+' trên '+questions.length+' câu đã chấm');
     if(controls.reset)controls.reset.disabled=!questions.some(q=>get(q).graded||chosen(q).length);
