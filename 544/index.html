@@ -75,11 +75,21 @@ main{max-width:1080px}
 .question-number{margin:0 0 5px;color:var(--ink);font-size:1.1rem}
 .question-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
 @media print{.mcq-question{content-visibility:visible;break-inside:avoid}.question-actions{display:none!important}}
+
+.study-header{flex-wrap:wrap}
+.study-modes{display:flex;gap:8px;align-items:center}
+.study-mock-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:5px 12px;border-radius:9px;background:var(--blue);color:white;text-decoration:none;font-weight:700;white-space:nowrap}
+.study-mock-link:hover{text-decoration:underline}
+@media(max-width:540px){.study-modes{gap:6px}.study-mock-link{font-size:12px;padding:4px 9px}}
+@media print{.study-modes{display:none!important}}
 </style></head><body><main>
 <header class="study-header"><div><h1>Ôn thi CS544</h1><p>Đến Cloud Demos · 23/11/2026</p></div>
+  <div class="study-modes">
   <div id="study-tabs" class="study-tabs" role="tablist" aria-label="Chế độ ôn tập">
     <button type="button" id="mcq-tab" role="tab" aria-selected="true" aria-controls="mcq-panel">MCQ</button>
     <button type="button" id="flash-tab" role="tab" aria-selected="false" aria-controls="flash-panel" tabindex="-1">Flashcard</button>
+  </div>
+    <a class="study-mock-link" href="./mock.html">Mock Quiz</a>
   </div>
 </header>
 <section class="study-layout" id="mcq-panel" role="tabpanel" aria-labelledby="mcq-tab">
