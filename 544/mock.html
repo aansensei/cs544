@@ -95,10 +95,10 @@ const groupOf = question => question.variantGroup || question.group || question.
 const belongsTo = (question, section) => section.topic ? question.topic === section.topic : !focusTopics.has(question.topic);
 let pool, byId, references, quiz, cards;
 
-function shuffled(values) {
+function shuffled(values, random = Math.random) {
   const result = [...values];
   for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
@@ -126,7 +126,7 @@ function draw(previousIds = []) {
       usedGroups.add(group);
     }
   }
-  return { ids, answers: ids.map(() => []), submitted: false };
+  return { ids, answers: ids.map(() => []), seed: Math.floor(Math.random() * 2 ** 32), submitted: false };
 }
 
 function restore() {
@@ -145,7 +145,7 @@ function restore() {
       const valid = [...new Set(values.filter(value => Number.isInteger(value) && value >= 0 && value < questions[i].options.length))];
       return questions[i].answer.length > 1 ? valid : valid.slice(0, 1);
     });
-    return { ids: saved.ids, answers, submitted: saved.submitted === true };
+    return { ids: saved.ids, answers, seed: saved.seed >>> 0, submitted: saved.submitted === true };
   } catch {}
 }
 
@@ -153,9 +153,16 @@ function save() {
   try { localStorage.setItem(key, JSON.stringify(quiz)); } catch {}
 }
 
-function optionOrder(question, source) {
+function optionOrder(question, source, questionIndex) {
   const indices = question.options.map((_, i) => i);
-  if (question.converted || question.ankiConverted || !source?.options) return indices;
+  if (question.converted || question.ankiConverted) {
+    let state = (quiz.seed + Math.imul(questionIndex + 1, 2654435761)) >>> 0;
+    return shuffled(indices, () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 2 ** 32;
+    });
+  }
+  if (!source?.options) return indices;
   const matching = source.options.map(option => question.options.indexOf(option));
   return matching.length === indices.length && new Set(matching).size === indices.length && !matching.includes(-1)
     ? matching : indices;
@@ -168,7 +175,7 @@ function renderQuestion(question, i) {
   const sourceLink = source?.url ? `<a href="${escape(source.url)}" target="_blank" rel="noopener">${sourceLabel}</a>` : sourceLabel;
   const conversion = question.ankiConverted ? ' · Anki → MCQ' : question.converted ? ' · Tự luận → MCQ' : '';
   const multiple = question.answer.length > 1;
-  const options = optionOrder(question, source).map((value, position) => `
+  const options = optionOrder(question, source, i).map((value, position) => `
     <label><input type="${multiple ? 'checkbox' : 'radio'}" name="q${i + 1}" value="${value}"${quiz.answers[i].includes(value) ? ' checked' : ''}>
     <span class="letter">${String.fromCharCode(65 + position)}</span><span>${escape(question.options[value])}</span></label>`).join('');
   const explanation = question.explain ? `<p>${escape(question.explain)}</p>` : '';
