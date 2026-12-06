@@ -5,7 +5,7 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{.dock,header button,.filterbar,.flag,.reveal,.tip{display:none!important}main{max-width:none;padding:0}.card{border:0;box-shadow:none;padding:0}.prompt{font-size:13px}.option{font-size:12px;min-height:0;padding:7px}}
 .originals{font-size:13px;margin:13px 0 18px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.originals summary{cursor:pointer;color:var(--blue)}.originalsource{font-weight:650;margin-top:14px}.originalquote{white-space:pre-wrap;font-size:13px;overflow-wrap:anywhere;margin:12px 0}.originalimage{display:block;max-width:100%;height:auto;margin:12px auto;background:white}.pdfsource{display:inline-block;margin-top:6px;color:var(--blue)}.originalhint{font-size:12px;color:var(--muted);margin:9px 0}hr{border:0;border-top:1px solid var(--line);margin:18px 0}
-[hidden]{display:none!important}.dockinner:has(#next[hidden]){grid-template-columns:1fr 2fr}.prompt pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.91em}.source,.originalquote{overflow-wrap:anywhere}
+[hidden]{display:none!important}.prompt pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.91em}.source,.originalquote{overflow-wrap:anywhere}
 main{max-width:1080px}
 .study-header{padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:18px}
 .study-tabs{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:#edf0f5}
@@ -69,6 +69,12 @@ main{max-width:1080px}
 .focus-group #focus-old{margin-top:5px;min-height:43px;background:#eef4ff;color:#17468e}
 .focus-group #focus-old[aria-pressed=true]{background:#dce9ff}
 .variant-count{margin-top:5px;color:#415068;font-size:12px;font-weight:600;overflow-wrap:anywhere}
+
+.mcq-list{display:grid;gap:16px}
+.mcq-question{content-visibility:auto;contain-intrinsic-block-size:auto 470px}
+.question-number{margin:0 0 5px;color:var(--ink);font-size:1.1rem}
+.question-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
+@media print{.mcq-question{content-visibility:visible;break-inside:avoid}.question-actions{display:none!important}}
 </style></head><body><main>
 <header class="study-header"><div><h1>Ôn thi CS544</h1><p>Đến Cloud Demos · 23/11/2026</p></div>
   <div id="study-tabs" class="study-tabs" role="tablist" aria-label="Chế độ ôn tập">
@@ -86,7 +92,7 @@ main{max-width:1080px}
   </div>
 </aside><div class="study-content"><h2 class="study-active-label" id="active-topic"></h2>
 <section id="filters" class="filterbar" hidden aria-label="Bộ lọc câu hỏi"><div class="filtergrid"><label>Tìm nội dung hoặc mã câu<input id="search" type="search" placeholder="Kafka, quorums, Q3, mmap…"></label><select id="topic" hidden aria-hidden="true"><option value="all">Tất cả chủ đề</option></select><label>Nguồn<select id="source"><option value="all">Tất cả nguồn</option><option value="quiz1">Quiz 1</option><option value="quiz2">Quiz 2</option><option value="quiz3">Quiz 3</option><option value="old">Đề cũ GitLab</option><option value="anki">Anki → MCQ</option><option value="converted">Tự luận → MCQ</option></select></label><label>Tiến độ<select id="status"><option value="all">Tất cả câu</option><option value="unanswered">Chưa trả lời</option><option value="wrong">Câu làm sai</option><option value="flagged">Đánh dấu ôn lại</option></select></label><label>Thứ tự<select id="ordering"><option value="topic">Theo topic và dạng câu</option><option value="random">Trộn các nhóm trong topic</option></select></label></div><div class="filteractions"><button id="apply" class="primary">Áp dụng</button><button id="reset">Làm lại phần đang lọc</button></div><details class="scope"><summary>Phạm vi & nguồn câu hỏi</summary><p id="coverage"></p><p>Câu hỏi tiếng Anh, phần giải thích có thể bằng tiếng Việt hoặc theo tài liệu nguồn. Câu khác dữ kiện, cách hỏi hoặc giả định vẫn được giữ riêng. Các phần tự luận đã được đổi thành MCQ.</p><p id="scopeaudit"></p><p><a href="https://tyler.caraza-harter.com/cs544/f26/schedule.html" target="_blank" rel="noopener">Lịch học CS544 Fall 2026</a></p></details></section>
-<div class="question-toolbar"><div class="stats"><span id="position">Đang tải…</span><span id="score"></span></div><button id="filtertoggle" aria-expanded="false" aria-controls="filters">Bộ lọc</button></div><div class="track" aria-hidden="true"><i id="progress"></i></div><article id="card" class="card" aria-label="Câu hỏi"></article><div class="tip" id="savehint">Tự lưu tiến độ trên thiết bị · Phím 1–9 chọn đáp án, Enter kiểm tra</div><noscript>Cần bật JavaScript để luyện câu hỏi.</noscript></div></section>
+<div class="question-toolbar"><div class="stats"><span id="position">Đang tải…</span><span id="score"></span></div><button id="filtertoggle" aria-expanded="false" aria-controls="filters">Bộ lọc</button></div><div class="track" aria-hidden="true"><i id="progress"></i></div><section id="card" class="mcq-list" aria-label="Danh sách câu hỏi"></section><div class="tip" id="savehint">Tự lưu tiến độ trên thiết bị</div><noscript>Cần bật JavaScript để luyện câu hỏi.</noscript></div></section>
 <section class="study-layout" id="flash-panel" role="tabpanel" aria-labelledby="flash-tab" hidden>
   <aside class="study-sidebar" aria-label="Deck Anki">
     <h2 class="sidebar-title">Deck Anki</h2>
@@ -112,7 +118,7 @@ main{max-width:1080px}
     </article>
   </div>
 </section>
-</main><nav id="mcq-dock" class="dock" aria-label="Điều hướng câu hỏi"><div class="dockinner"><button id="prev">Trước</button><button id="check" class="primary">Kiểm tra</button><button id="next">Bỏ qua</button></div></nav>
+</main>
 <nav id="flash-dock" class="dock" aria-label="Điều hướng flashcard" hidden>
   <div class="dockinner"><button id="flash-prev">Trước</button><button id="flash-flip" class="primary">Lật thẻ</button><button id="flash-next">Tiếp</button></div>
 </nav>
@@ -125,7 +131,7 @@ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzi
 const DATA=await new Response(stream).json(),items=DATA.items,$=s=>document.querySelector(s),escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='cs544-q3-review-v1',PREFKEY='cs544-mcq-position-v1';let state={},saveOK=true,preferences={};
 try{state=JSON.parse(localStorage.getItem(KEY)||'{}');preferences=JSON.parse(localStorage.getItem(PREFKEY)||'{}')}catch(e){saveOK=false}if(!state||typeof state!=='object'||Array.isArray(state))state={};if(!preferences||typeof preferences!=='object')preferences={};
-let order=[],index=0,revealed=false,optionOrders={},variantsInView=new Map();
+let order=[],index=0,optionOrders={},variantsInView=new Map();
 const get=q=>{const v=state[q.id];return v&&Array.isArray(v.selected)?v:{selected:[],graded:false,flagged:false}};
 const chosen=q=>get(q).selected.filter(i=>Number.isInteger(i)&&i>=0&&i<q.options.length),correct=q=>JSON.stringify([...chosen(q)].sort((a,b)=>a-b))===JSON.stringify([...q.answer].sort((a,b)=>a-b));
 const plain=s=>String(s).replace(/<[^>]+>/g,' '),fold=s=>plain(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
@@ -162,7 +168,6 @@ function variationLabel(q){
 function apply(remember,keepId=remember?preferences.id:undefined){
   order=arrangeVariants(items.filter(matches),$('#ordering').value==='random');
   index=Math.max(0,order.findIndex(q=>q.id===keepId));
-  revealed=false;
   save();
   render();
   $('#filters').hidden=true;
@@ -180,17 +185,116 @@ function optionOrder(q){
   return matching.length===indices.length&&new Set(matching).size===indices.length&&!matching.includes(-1)
     ? matching : indices;
 }
-function feedback(q){if(!get(q).graded&&!revealed)return '';const good=correct(q),heading=revealed&&!get(q).graded?'Đáp án':good?'Đúng rồi':'Chưa đúng';return '<div class="feedback" role="status"><strong class="'+(get(q).graded?(good?'good':'bad'):'')+'">'+heading+'</strong><div class="key">'+q.answer.map(i=>escape(q.options[i])).join(' · ')+'</div><details><summary>Giải thích & nguồn</summary><div class="explain">'+escape(q.explain||'Đáp án được đối chiếu với tài liệu nguồn.')+'</div>'+(q.trap?'<div class="explain">'+escape(q.trap)+'</div>':'')+'<div class="source">'+escape(sourceInfo(q).map(r=>r.label).join(' · '))+'</div></details></div>'}
-function originals(q){const refs=sourceInfo(q).filter(r=>r.quote||r.image);if(!refs.length)return '';return '<details class="originals"><summary>Đề gốc & nguồn trích ('+refs.length+')</summary>'+refs.map(r=>'<div class="source originalsource">'+escape(r.label)+(r.pages?' · trang '+r.pages.join(', '):'')+'</div>'+(r.url?'<a class="pdfsource" target="_blank" rel="noopener" href="'+escape(r.url)+'">Mở PDF gốc trên GitLab</a>':'')+(r.image?'<img loading="lazy" class="originalimage" alt="Nguyên bản '+escape(r.label)+'" src="'+r.image+'">':'<div class="originalquote" lang="en">'+escape(r.quote)+(r.options?'\n\n'+r.options.map((o,i)=>String.fromCharCode(65+i)+'. '+o).join('\n'):'')+'</div>')).join('')+'</details>'}
-function render(){const q=order[index];score();updateTopicNav();$('#prev').disabled=!order.length||index===0;$('#next').disabled=!order.length;$('#check').disabled=!order.length;if(!q){$('#position').textContent='Không có câu phù hợp';$('#next').hidden=false;$('#card').innerHTML='<div class="empty"><h2>Không có câu trong bộ lọc này</h2><p>Chọn chủ đề khác hoặc đổi bộ lọc.</p></div>';$('#check').textContent='Kiểm tra';return}const s=get(q),sel=chosen(q),show=s.graded||revealed;$('#position').textContent='Câu '+(index+1)+' / '+order.length;$('#check').textContent=show?(index===order.length-1?'Về đầu':'Câu tiếp'):'Kiểm tra';$('#next').hidden=show;const refs=sourceInfo(q);$('#card').innerHTML='<div class="cardtop"><div><div class="tag">'+escape(DATA.topics[q.topic][0])+'</div>'+variationLabel(q)+'<div class="source">'+escape(refs[0]?.label||q.title)+(refs.length>1?' · +'+(refs.length-1)+' nguồn':'')+(q.ankiConverted?' · Anki → MCQ':q.converted?' · Tự luận → MCQ':'')+'</div></div><button class="flag" id="flag" aria-pressed="'+!!s.flagged+'">'+(s.flagged?'Đã đánh dấu':'Ôn lại')+'</button></div><div class="prompt" lang="en">'+q.prompt+'</div>'+originals(q)+'<div class="choosehint">'+(q.answer.length>1?'Chọn tất cả đáp án đúng':'Chọn một đáp án')+'</div><div class="choices" role="group" aria-label="Các đáp án">'+optionOrder(q).map((i,n)=>'<label class="option '+(sel.includes(i)?'selected ':'')+(show&&q.answer.includes(i)?'correct ':show&&sel.includes(i)&&!q.answer.includes(i)?'incorrect':'')+'"><input type="'+(q.answer.length>1?'checkbox':'radio')+'" name="answer" value="'+i+'" '+(sel.includes(i)?'checked':'')+'><span lang="en">'+escape(q.options[i])+'</span></label>').join('')+'</div><div id="feedback">'+feedback(q)+'</div><div class="error" id="validation" role="alert"></div>'+(!show?'<button class="reveal" id="reveal">Xem đáp án</button>':'');}
-function move(delta){if(!order.length)return;index=(index+delta+order.length)%order.length;revealed=false;save();render();window.scrollTo({top:0,behavior:'instant'})}
-$('#card').addEventListener('change',e=>{if(!e.target.matches('input[name=answer]'))return;const q=order[index],i=Number(e.target.value),s=get(q),sel=chosen(q);state[q.id]={...s,selected:q.answer.length>1?(e.target.checked?[...new Set([...sel,i])]:sel.filter(x=>x!==i)):[i],graded:false};revealed=false;save();render()});
-$('#card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=order[index];if(b.id==='flag'){state[q.id]={...get(q),flagged:!get(q).flagged};save();render()}if(b.id==='reveal'){revealed=true;render()}});
-$('#check').onclick=()=>{const q=order[index];if(!q)return;if(get(q).graded||revealed){move(1);return}if(!chosen(q).length){$('#validation').textContent='Chọn đáp án trước khi kiểm tra.';return}state[q.id]={...get(q),graded:true};save();render()};
-$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);$('#filtertoggle').onclick=()=>{const hidden=!$('#filters').hidden;$('#filters').hidden=hidden;$('#filtertoggle').setAttribute('aria-expanded',String(!hidden))};$('#apply').onclick=()=>apply(false);
+function feedback(q,revealed=false){if(!get(q).graded&&!revealed)return '';const good=correct(q),heading=revealed&&!get(q).graded?'Đáp án':good?'Đúng rồi':'Chưa đúng';return '<div class="feedback" role="status"><strong class="'+(get(q).graded?(good?'good':'bad'):'')+'">'+heading+'</strong><div class="key">'+q.answer.map(i=>escape(q.options[i])).join(' · ')+'</div><details><summary>Giải thích & nguồn</summary><div class="explain">'+escape(q.explain||'Đáp án được đối chiếu với tài liệu nguồn.')+'</div>'+(q.trap?'<div class="explain">'+escape(q.trap)+'</div>':'')+'<div class="source">'+escape(sourceInfo(q).map(r=>r.label).join(' · '))+'</div></details></div>'}
+function originals(q){const refs=sourceInfo(q).filter(r=>r.quote||r.image);if(!refs.length)return '';return refs.map(r=>'<div class="source originalsource">'+escape(r.label)+(r.pages?' · trang '+r.pages.join(', '):'')+'</div>'+(r.url?'<a class="pdfsource" target="_blank" rel="noopener" href="'+escape(r.url)+'">Mở PDF gốc trên GitLab</a>':'')+(r.image?'<img loading="lazy" class="originalimage" alt="Nguyên bản '+escape(r.label)+'" src="'+r.image+'">':'<div class="originalquote" lang="en">'+escape(r.quote)+(r.options?'\n\n'+r.options.map((o,i)=>String.fromCharCode(65+i)+'. '+o).join('\n'):'')+'</div>')).join('')}
+function render(){
+  score();
+  updateTopicNav();
+  $('#position').textContent=order.length?order.length+' câu hỏi':'Không có câu phù hợp';
+  $('#card').innerHTML=order.length?order.map(renderQuestion).join(''):
+    '<div class="empty"><h2>Không có câu trong bộ lọc này</h2><p>Chọn chủ đề khác hoặc đổi bộ lọc.</p></div>';
+}
+
+function renderQuestion(q,i){
+  const state=get(q), selected=chosen(q), refs=sourceInfo(q);
+  const originalCount=refs.filter(r=>r.quote||r.image).length;
+  const correctChoices=state.graded?q.answer:[];
+  const options=optionOrder(q).map(answer=>{
+    const active=selected.includes(answer);
+    const status=correctChoices.includes(answer)?'correct':state.graded&&active?'incorrect':'';
+    return '<label class="option '+(active?'selected ':'')+status+'"><input type="'+
+      (q.answer.length>1?'checkbox':'radio')+'" name="answer-'+i+'" value="'+answer+'" '+
+      (active?'checked':'')+'><span lang="en">'+escape(q.options[answer])+'</span></label>';
+  }).join('');
+  return '<article class="card mcq-question" data-question-index="'+i+'" aria-labelledby="question-'+i+'">'+
+    '<div class="cardtop"><div><h3 class="question-number" id="question-'+i+'">Câu '+(i+1)+'</h3>'+
+    '<div class="tag">'+escape(DATA.topics[q.topic][0])+'</div>'+variationLabel(q)+
+    '<div class="source">'+escape(refs[0]?.label||q.title)+(refs.length>1?' · +'+(refs.length-1)+' nguồn':'')+
+    (q.ankiConverted?' · Anki → MCQ':q.converted?' · Tự luận → MCQ':'')+'</div></div>'+
+    '<button type="button" class="flag" data-action="flag" aria-pressed="'+!!state.flagged+'">'+
+    (state.flagged?'Đã đánh dấu':'Ôn lại')+'</button></div>'+
+    '<div class="prompt" lang="en">'+q.prompt+'</div>'+
+    (originalCount?'<details class="originals"><summary>Đề gốc & nguồn trích ('+originalCount+')</summary></details>':'')+
+    '<div class="choosehint">'+(q.answer.length>1?'Chọn tất cả đáp án đúng':'Chọn một đáp án')+'</div>'+
+    '<div class="choices" role="group" aria-label="Các đáp án">'+options+'</div>'+
+    '<div class="question-actions" '+(state.graded?'hidden':'')+
+    '><button type="button" class="primary" data-action="check">Kiểm tra</button>'+
+    '<button type="button" class="reveal" data-action="reveal">Xem đáp án</button></div>'+
+    '<div class="error" role="alert"></div><div class="question-feedback">'+feedback(q)+'</div></article>';
+}
+
+function updateQuestion(card,q,reveal=false){
+  const answered=get(q).graded||reveal, selected=chosen(q);
+  for(const input of card.querySelectorAll('.choices input')){
+    const answer=Number(input.value), active=selected.includes(answer);
+    input.checked=active;
+    const option=input.closest('.option');
+    option.classList.toggle('selected',active);
+    option.classList.toggle('correct',answered&&q.answer.includes(answer));
+    option.classList.toggle('incorrect',answered&&active&&!q.answer.includes(answer));
+  }
+  card.querySelector('.question-actions').hidden=answered;
+  card.querySelector('.error').textContent='';
+  card.querySelector('.question-feedback').innerHTML=feedback(q,reveal);
+  score();
+  updateTopicNav();
+  save();
+}
+
+$('#card').addEventListener('change',e=>{
+  const input=e.target;
+  if(!input.matches('.choices input'))return;
+  const card=input.closest('.mcq-question');
+  index=Number(card.dataset.questionIndex);
+  const q=order[index], option=Number(input.value), selected=chosen(q);
+  const choices=input.type==='radio'?[option]:
+    input.checked?[...new Set([...selected,option])]:selected.filter(answer=>answer!==option);
+  state[q.id]={...get(q),selected:choices,graded:false};
+  updateQuestion(card,q);
+});
+
+$('#card').addEventListener('click',e=>{
+  const button=e.target.closest('button[data-action]');
+  if(!button)return;
+  const card=button.closest('.mcq-question');
+  index=Number(card.dataset.questionIndex);
+  const q=order[index], action=button.dataset.action;
+  if(action==='flag'){
+    const flagged=!get(q).flagged;
+    state[q.id]={...get(q),flagged};
+    button.setAttribute('aria-pressed',String(flagged));
+    button.textContent=flagged?'Đã đánh dấu':'Ôn lại';
+    updateTopicNav();
+    save();
+    return;
+  }
+  if(action==='check'){
+    if(!chosen(q).length){
+      card.querySelector('.error').textContent='Chọn đáp án trước khi kiểm tra.';
+      return;
+    }
+    state[q.id]={...get(q),graded:true};
+  }
+  updateQuestion(card,q,action==='reveal');
+});
+
+$('#card').addEventListener('toggle',e=>{
+  const details=e.target;
+  if(!details.matches('details.originals[open]')||details.dataset.loaded)return;
+  const q=order[Number(details.closest('.mcq-question').dataset.questionIndex)];
+  details.insertAdjacentHTML('beforeend',originals(q));
+  details.dataset.loaded='true';
+},true);
+
+$('#filtertoggle').onclick=()=>{
+  const hidden=!$('#filters').hidden;
+  $('#filters').hidden=hidden;
+  $('#filtertoggle').setAttribute('aria-expanded',String(!hidden));
+};
+$('#apply').onclick=()=>apply(false);
 $('#search').onkeydown=event=>{if(event.key==='Enter')apply(false)};
 $('#reset').onclick=()=>resetQuestions(order,'của phần đang lọc',false);
-document.addEventListener('keydown',e=>{if($('#mcq-panel').hidden||['INPUT','TEXTAREA','SELECT','SUMMARY','BUTTON'].includes(e.target.tagName))return;const q=order[index];if(!q)return;if(/^[1-9]$/.test(e.key)){const el=$('#card').querySelectorAll('input[name=answer]')[Number(e.key)-1];if(el){el.checked=q.answer.length>1?!el.checked:true;el.dispatchEvent(new Event('change',{bubbles:true}))}}else if(e.key==='Enter'){e.preventDefault();$('#check').click()}else if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowLeft'&&index)move(-1)});
+
 const focusTopics=new Set(DATA.focusTopics);
 const regularQuestions=items.filter(q=>!q.supplemental);
 const topicGroups=new Map([
@@ -399,7 +503,6 @@ function activateStudyTab(mode){
   activeMode=mode;
   const flash=mode==='flash';
   $('#mcq-panel').hidden=flash;
-  $('#mcq-dock').hidden=flash;
   $('#flash-panel').hidden=!flash;
   $('#flash-dock').hidden=!flash;
   for(const [id,selected] of [['#mcq-tab',!flash],['#flash-tab',flash]]){
