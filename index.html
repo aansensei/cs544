@@ -63,11 +63,12 @@ main{max-width:1080px}
 
 .focus-group{padding:5px 0 8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .focus-group h3{margin:4px 8px 5px;font-size:12px;line-height:1.4;color:#415068}
-.focus-group .study-select[data-topic=focus]{color:#17468e;font-weight:650;background:#eef4ff}
-.focus-group .study-select[data-topic=focus][aria-current=true]{background:#dce9ff}
+.focus-group .study-select[data-topic=all]{font-weight:650}
+.sub-topics{margin:0 0 6px 10px;padding-left:6px;border-left:2px solid var(--line)}
+.sub-topics .study-select{font-size:13px}
 
-.focus-group #focus-old{margin-top:5px;min-height:43px;background:#eef4ff;color:#17468e}
-.focus-group #focus-old[aria-pressed=true]{background:#dce9ff}
+.focus-group #old-only{margin-bottom:6px;min-height:43px;background:#eef4ff;color:#17468e}
+.focus-group #old-only[aria-pressed=true]{background:#dce9ff}
 .variant-count{margin-top:5px;color:#415068;font-size:12px;font-weight:600;overflow-wrap:anywhere}
 
 .mcq-list{display:grid;gap:16px}
@@ -92,8 +93,8 @@ main{max-width:1080px}
 .filter-summary span{min-width:0;overflow-wrap:anywhere}
 .question-footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:15px}
 .question-footer .filter-summary{flex:1;min-width:min(100%,280px);margin:0}
-.focus-group #focus-old[aria-pressed=false]{background:transparent}
-.focus-group #focus-old[aria-pressed=false]:hover{background:#eef4ff}
+.focus-group #old-only[aria-pressed=false]{background:transparent}
+.focus-group #old-only[aria-pressed=false]:hover{background:#eef4ff}
 @media print{.filter-summary,.question-footer,.question-tools{display:none!important}}
 .form-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .form-chips button{min-height:36px;padding:4px 11px;font-size:13px;border-radius:999px;color:#415068}
@@ -119,7 +120,7 @@ main{max-width:1080px}
   <h2 class="sidebar-title">Chủ đề MCQ</h2>
   <button type="button" class="study-mobile-toggle" id="topic-toggle" aria-expanded="false" aria-controls="topic-sidebar-body">Chủ đề MCQ</button>
   <div class="study-sidebar-body" id="topic-sidebar-body">
-    <section class="focus-group" aria-labelledby="focus-heading"><h3 id="focus-heading">Trọng tâm final</h3><div class="sidebar-list" id="focus-topic-list"></div><button type="button" class="study-select" id="focus-old" aria-pressed="false"><span>Đề GitLab · trọng tâm</span><span class="count" id="focus-old-count"></span></button></section><div class="sidebar-list" id="topic-list"></div>
+    <section class="focus-group" aria-labelledby="focus-heading"><h3 id="focus-heading">6 topic của đề final</h3><button type="button" class="study-select" id="old-only" aria-pressed="false"><span>Chỉ đề GitLab</span><span class="count" id="old-only-count"></span></button><div class="sidebar-list" id="big-topic-list"></div></section>
     <details class="study-extra" id="topic-extras"><summary>Phần bổ sung</summary><div class="sidebar-list" id="extra-topics"></div></details>
   </div>
 </aside><div class="study-content"><h2 class="study-active-label" id="active-topic"></h2>
@@ -179,7 +180,7 @@ const plain=s=>String(s).replace(/<[^>]+>/g,' '),fold=s=>plain(s).normalize('NFD
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(PREFKEY,JSON.stringify({id:order[index]?.id,topic:$('#topic').value,source:$('#source').value,status:$('#status').value,search:$('#search').value,ordering:$('#ordering').value,form:activeForm}))}catch(e){saveOK=false}if(!saveOK)$('#savehint').textContent='Trình duyệt không cho lưu tiến độ. Giữ trang mở trong lúc ôn.'}
 function randomize(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function sourceInfo(q){return q.refs.map(r=>DATA.references[r]).filter(Boolean)}
-function matches(q){if(activeForm&&q.form!==activeForm)return false;const topic=$('#topic').value,source=$('#source').value,status=$('#status').value,search=fold($('#search').value.trim()),refs=sourceInfo(q);return(topic==='all'?!q.supplemental:topic==='focus'?focusTopics.has(q.topic)&&!q.supplemental:q.topic===topic)&&(source==='all'||source==='converted'&&q.converted&&!q.ankiConverted||refs.some(r=>r.kind===source))&&(status==='all'||status==='wrong'&&get(q).graded&&!correct(q)||status==='unanswered'&&!chosen(q).length||status==='flagged'&&get(q).flagged)&&(!search||fold([q.prompt,q.title,q.options.join(' '),q.explain,q.refs.join(' '),refs.map(r=>r.label).join(' ')].join(' ')).includes(search))}
+function matches(q){if(activeForm&&q.form!==activeForm)return false;const topic=$('#topic').value,source=$('#source').value,status=$('#status').value,search=fold($('#search').value.trim()),refs=sourceInfo(q);return(topic==='all'?!q.supplemental:bigTopics.has(topic)?bigTopics.get(topic).topics.includes(q.topic):q.topic===topic)&&(source==='all'||source==='converted'&&q.converted&&!q.ankiConverted||refs.some(r=>r.kind===source))&&(status==='all'||status==='wrong'&&get(q).graded&&!correct(q)||status==='unanswered'&&!chosen(q).length||status==='flagged'&&get(q).flagged)&&(!search||fold([q.prompt,q.title,q.options.join(' '),q.explain,q.refs.join(' '),refs.map(r=>r.label).join(' ')].join(' ')).includes(search))}
 function score(){const done=order.filter(q=>get(q).graded),good=done.filter(correct);$('#score').textContent='Đúng '+good.length+'/'+done.length;$('#progress').style.width=(order.length?done.length/order.length*100:0)+'%'}
 function arrangeVariants(questions,shuffle){
   const sorted=questions.slice().sort((a,b)=>a.topic.localeCompare(b.topic)||formRank(a)-formRank(b)||a.form.localeCompare(b.form,'vi'));
@@ -208,9 +209,9 @@ function formRank(q){return q.form==='Câu lẻ'?1:q.form==='Đề tự luận g
 
 function renderFormChips(){
   const topic=$('#topic').value,box=$('#form-chips');
-  box.hidden=!DATA.topics[topic];
+  box.hidden=topic==='all'||topic==='big-other';
   if(box.hidden){box.innerHTML='';return}
-  const questions=topicGroups.get(topic),counts=new Map();
+  const questions=progressScope().questions,counts=new Map();
   for(const q of questions.slice().sort((a,b)=>formRank(a)-formRank(b)))counts.set(q.form,(counts.get(q.form)||0)+1);
   const chip=(form,label,count)=>'<button type="button" data-form="'+escape(form)+'" aria-pressed="'+(activeForm===form)+'">'+escape(label)+' · '+count+'</button>';
   box.innerHTML=chip('','Mọi dạng',questions.length)+Array.from(counts,([form,count])=>chip(form,form,count)).join('');
@@ -363,23 +364,35 @@ $('#apply').onclick=()=>apply(false);
 $('#search').onkeydown=event=>{if(event.key==='Enter')apply(false)};
 $('#reset').onclick=()=>resetQuestions(order,'của phần đang lọc',false);
 
-const focusTopics=new Set(DATA.focusTopics);
 const regularQuestions=items.filter(q=>!q.supplemental);
-const topicGroups=new Map([
-  ['focus',regularQuestions.filter(q=>focusTopics.has(q.topic))],
-  ['all',regularQuestions],
-]);
+const isExamQuestion=q=>sourceInfo(q).some(r=>r.kind==='old');
+const namedTopics=[['HDFS (~16%)',['05']],['Spark (~16%)',['09','10','11']],['Cassandra (~16%)',['07']],['Kafka (~16%)',['13']],['Cloud & BigQuery (~16%)',['14','16']]];
+const namedIds=new Set(namedTopics.flatMap(([,ids])=>ids));
+const otherIds=Object.keys(DATA.topics).sort().filter(id=>!namedIds.has(id)&&regularQuestions.some(q=>q.topic===id));
+const bigTopics=new Map([...namedTopics,['Khác, ôn sớm (~20%)',otherIds]].map(([name,topics],i)=>
+  [topics.length===1?topics[0]:['big-hdfs','big-spark','big-cassandra','big-kafka','big-cloud','big-other'][i],{name,topics}]));
+const topicGroups=new Map([['all',regularQuestions]]);
+for(const [id,{topics}] of bigTopics)topicGroups.set(id,regularQuestions.filter(q=>topics.includes(q.topic)));
 for(const id of Object.keys(DATA.topics).sort()){
   const questions=items.filter(q=>q.topic===id);
-  if(questions.length)topicGroups.set(id,questions);
+  if(questions.length&&!topicGroups.has(id))topicGroups.set(id,questions);
 }
 
 const topicRows=new Map();
-const focusExamQuestions=topicGroups.get('focus').filter(q=>sourceInfo(q).some(r=>r.kind==='old'));
-$('#focus-old').onclick=()=>selectTopic('focus','old');
+const subLists=new Map();
+$('#old-only').onclick=()=>{
+  $('#source').value=$('#source').value==='old'?'all':'old';
+  activeForm='';
+  apply(false);
+  window.scrollTo(0,0);
+};
 function topicName(id){
-  if(id==='focus')return 'Ôn trọng tâm final';
+  if(bigTopics.has(id))return bigTopics.get(id).name;
   return id==='all'?'Tất cả chủ đề':DATA.topics[id][0].replace(/^Bổ sung: /,'');
+}
+function scopedQuestions(id){
+  const questions=topicGroups.get(id);
+  return $('#source').value==='old'?questions.filter(isExamQuestion):questions;
 }
 
 function resetQuestions(questions,name,preserveQuestion){
@@ -425,10 +438,8 @@ for(const button of document.querySelectorAll('[data-clear-filters]')){
 
 function progressScope(){
   const topic=$('#topic').value;
-  if(topic==='focus'&&$('#source').value==='old'){
-    return {questions:focusExamQuestions,name:'Đề GitLab · trọng tâm'};
-  }
-  return {questions:topicGroups.get(topic),name:topicName(topic)};
+  const name=$('#source').value==='old'?'Đề GitLab · '+topicName(topic):topicName(topic);
+  return {questions:scopedQuestions(topic),name};
 }
 
 for(const button of document.querySelectorAll('[data-reset-progress]')){
@@ -438,7 +449,8 @@ for(const button of document.querySelectorAll('[data-reset-progress]')){
   };
 }
 
-function selectTopic(id,source='all'){
+function selectTopic(id){
+  const source=$('#source').value==='old'?'old':'all';
   $('#topic').value=id;
   setQuestionFilters(source);
   $('#topic-toggle').setAttribute('aria-expanded','false');
@@ -448,63 +460,79 @@ function selectTopic(id,source='all'){
 
 function updateTopicNav(){
   const current=$('#topic').value;
-  const examsOnly=current==='focus'&&$('#source').value==='old';
-  $('#focus-old').setAttribute('aria-pressed',String(examsOnly));
-  $('#focus-old-count').textContent=focusExamQuestions.length;
-  $('#active-topic').textContent=examsOnly?'Đề GitLab · trọng tâm':topicName(current);
-  $('#topic-toggle').textContent='Chủ đề · '+topicName(current);
+  const examsOnly=$('#source').value==='old';
   const {questions:resettable,name}=progressScope();
+  $('#old-only').setAttribute('aria-pressed',String(examsOnly));
+  $('#old-only-count').textContent=topicGroups.get(current).filter(isExamQuestion).length;
+  $('#active-topic').textContent=name;
+  $('#topic-toggle').textContent='Chủ đề · '+topicName(current);
   const started=resettable.some(q=>get(q).graded||chosen(q).length);
   for(const reset of document.querySelectorAll('[data-reset-progress]')){
     reset.disabled=!started;
     reset.setAttribute('aria-label','Reset tiến độ '+name);
   }
+  for(const [id,list] of subLists){
+    list.hidden=id!==current&&!bigTopics.get(id).topics.includes(current);
+  }
   for(const [id,controls] of topicRows){
-    const questions=topicGroups.get(id);
+    const questions=scopedQuestions(id);
     const done=questions.filter(q=>get(q).graded).length;
-    controls.label.setAttribute('aria-current',String(id===current&&!examsOnly));
+    controls.label.setAttribute('aria-current',String(id===current));
     controls.count.textContent=done+'/'+questions.length;
     controls.count.setAttribute('aria-label',done+' trên '+questions.length+' câu đã chấm');
     if(controls.reset)controls.reset.disabled=!questions.some(q=>get(q).graded||chosen(q).length);
   }
 }
 
+function addTopicRow(id,list){
+  const name=topicName(id);
+  if(id!=='all'){
+    const option=document.createElement('option');
+    option.value=id;
+    option.textContent=name;
+    $('#topic').appendChild(option);
+  }
+  const row=document.createElement('div');
+  row.className='sidebar-row';
+  const label=document.createElement('button');
+  label.type='button';
+  label.className='study-select';
+  label.dataset.topic=id;
+  const title=document.createElement('span');
+  title.textContent=name;
+  const count=document.createElement('span');
+  count.className='count';
+  label.append(title,count);
+  label.onclick=()=>selectTopic(id);
+  row.append(label);
+  let reset;
+  if(id!=='all'){
+    reset=document.createElement('button');
+    reset.type='button';
+    reset.textContent='Reset';
+    reset.className='topic-reset';
+    reset.setAttribute('aria-label','Reset tiến độ '+name);
+    reset.onclick=()=>resetQuestions(scopedQuestions(id),topicName(id),$('#topic').value!==id);
+    row.append(reset);
+  }
+  topicRows.set(id,{label,count,reset});
+  list.append(row);
+}
+
 function setupTopicNav(){
+  addTopicRow('all',$('#big-topic-list'));
+  for(const [id,{topics}] of bigTopics){
+    addTopicRow(id,$('#big-topic-list'));
+    if(topics.length>1){
+      const list=document.createElement('div');
+      list.className='sub-topics';
+      for(const sub of topics)addTopicRow(sub,list);
+      $('#big-topic-list').append(list);
+      subLists.set(id,list);
+    }
+  }
   for(const [id,questions] of topicGroups){
-    const name=topicName(id);
-    if(id!=='all'){
-      const option=document.createElement('option');
-      option.value=id;
-      option.textContent=name;
-      $('#topic').appendChild(option);
-    }
-    const row=document.createElement('div');
-    row.className='sidebar-row';
-    const label=document.createElement('button');
-    label.type='button';
-    label.className='study-select';
-    label.dataset.topic=id;
-    const title=document.createElement('span');
-    title.textContent=name;
-    const count=document.createElement('span');
-    count.className='count';
-    label.append(title,count);
-    label.onclick=()=>selectTopic(id);
-    row.append(label);
-    let reset;
-    if(DATA.topics[id]){
-      reset=document.createElement('button');
-      reset.type='button';
-      reset.textContent='Reset';
-      reset.className='topic-reset';
-      reset.setAttribute('aria-label','Reset tiến độ '+name);
-      reset.onclick=()=>resetQuestions(questions,name,$('#topic').value!==id);
-      row.append(reset);
-    }
-    topicRows.set(id,{label,count,reset});
-    const list=id==='focus'||focusTopics.has(id)?'#focus-topic-list':
-      questions[0]?.supplemental?'#extra-topics':'#topic-list';
-    $(list).append(row);
+    if(questions[0]?.supplemental)addTopicRow(id,$('#extra-topics'));
   }
 }
 
