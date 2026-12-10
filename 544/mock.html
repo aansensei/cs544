@@ -59,10 +59,10 @@ header .back-link{display:inline-flex;align-items:center;min-height:42px;margin-
 #retry{margin-top:6px}
 </style>
 <main>
-<header><a class="back-link" href="./">Về trang ôn CS544</a><div class="kicker">CS544</div><h1 id="mock-title" tabindex="-1">Mock Quiz</h1><p>32 câu ngẫu nhiên từ kho MCQ. Có chấm điểm và giải thích sau khi nộp.</p></header>
+<header><a class="back-link" href="./">Về trang ôn CS544</a><div class="kicker">CS544</div><h1 id="mock-title" tabindex="-1">Mock Quiz</h1><p>50 câu theo tỉ lệ đề final (khoảng 2 tiếng). Có chấm điểm và giải thích sau khi nộp.</p></header>
 <div class="toolbar">
-  <nav aria-label="Chuyển đến chủ đề"><a href="#Review">Review</a><a href="#Cassandra">Cassandra</a><a href="#Kafka">Kafka</a><a href="#Cloud">Cloud</a></nav>
-  <div class="controls"><span id="progress" aria-live="polite">0/32 đã chọn</span><button type="button" id="new-quiz" class="secondary" disabled>Đề mới</button><button type="submit" form="mock" id="submit" disabled>Nộp bài</button></div>
+  <nav aria-label="Chuyển đến chủ đề"><a href="#HDFS">HDFS</a><a href="#Spark">Spark</a><a href="#Cassandra">Cassandra</a><a href="#Kafka">Kafka</a><a href="#Cloud">Cloud/BQ</a><a href="#Other">Khác</a></nav>
+  <div class="controls"><span id="progress" aria-live="polite">0/50 đã chọn</span><button type="button" id="new-quiz" class="secondary" disabled>Đề mới</button><button type="submit" form="mock" id="submit" disabled>Nộp bài</button></div>
 </div>
 <section class="results" id="results" tabindex="-1" aria-labelledby="result-title" hidden>
   <h2 id="result-title"></h2><p id="blanks"></p><ul id="scores"></ul>
@@ -75,14 +75,16 @@ header .back-link{display:inline-flex;align-items:center;min-height:42px;margin-
 <script>
 'use strict';
 const sections = [
-  { name: 'Review', count: 8 },
-  { name: 'Cassandra', count: 10, topic: '07' },
-  { name: 'Kafka', count: 10, topic: '13' },
-  { name: 'Cloud', count: 4, topic: '14' },
+  { name: 'HDFS', count: 8, topics: ['05'] },
+  { name: 'Spark', count: 8, topics: ['09', '10', '11'] },
+  { name: 'Cassandra', count: 8, topics: ['07'] },
+  { name: 'Kafka', count: 8, topics: ['13'] },
+  { name: 'Cloud', count: 8, topics: ['14', '16'] },
+  { name: 'Other', count: 10 },
 ];
-const focusTopics = new Set(sections.map(section => section.topic).filter(Boolean));
+const focusTopics = new Set(sections.flatMap(section => section.topics || []));
 const total = sections.reduce((sum, section) => sum + section.count, 0);
-const key = 'cs544-mock-pool-v1';
+const key = 'cs544-mock-final-v1';
 const $ = selector => document.querySelector(selector);
 const form = $('#mock');
 const submit = $('#submit');
@@ -92,7 +94,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 const groupOf = question => question.variantGroup || question.group || question.id;
-const belongsTo = (question, section) => section.topic ? question.topic === section.topic : !focusTopics.has(question.topic);
+const belongsTo = (question, section) => section.topics ? section.topics.includes(question.topic) : !focusTopics.has(question.topic);
 let pool, byId, references, quiz, cards;
 
 function shuffled(values, random = Math.random) {
