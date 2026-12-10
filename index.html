@@ -366,7 +366,7 @@ $('#reset').onclick=()=>resetQuestions(order,'của phần đang lọc',false);
 
 const regularQuestions=items.filter(q=>!q.supplemental);
 const isExamQuestion=q=>sourceInfo(q).some(r=>r.kind==='old');
-const namedTopics=[['HDFS (~16%)',['05']],['Spark (~16%)',['09','10','11']],['Cassandra (~16%)',['07']],['Kafka (~16%)',['13']],['Cloud & BigQuery (~16%)',['14','16']]];
+const namedTopics=[['HDFS (~16%)',['05']],['Spark (~16%)',['06','09','10','11']],['Cassandra (~16%)',['07']],['Kafka (~16%)',['13']],['Cloud & BigQuery (~16%)',['14','16']]];
 const namedIds=new Set(namedTopics.flatMap(([,ids])=>ids));
 const otherIds=Object.keys(DATA.topics).sort().filter(id=>!namedIds.has(id)&&regularQuestions.some(q=>q.topic===id));
 const bigTopics=new Map([...namedTopics,['Khác, ôn sớm (~20%)',otherIds]].map(([name,topics],i)=>
