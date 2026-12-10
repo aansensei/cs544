@@ -112,7 +112,7 @@ main{max-width:1080px}
     <button type="button" id="mcq-tab" role="tab" aria-selected="true" aria-controls="mcq-panel">MCQ</button>
     <button type="button" id="flash-tab" role="tab" aria-selected="false" aria-controls="flash-panel" tabindex="-1">Flashcard</button>
   </div>
-    <a class="study-mock-link" href="./mock.html">Mock Quiz</a>
+    <a class="study-mock-link" href="./mock.html">Mock Exam</a>
   </div>
 </header>
 <section class="study-layout" id="mcq-panel" role="tabpanel" aria-labelledby="mcq-tab">
@@ -366,7 +366,7 @@ $('#reset').onclick=()=>resetQuestions(order,'của phần đang lọc',false);
 
 const regularQuestions=items.filter(q=>!q.supplemental);
 const isExamQuestion=q=>sourceInfo(q).some(r=>r.kind==='old');
-const namedTopics=[['HDFS (~16%)',['05']],['Spark (~16%)',['06','09','10','11']],['Cassandra (~16%)',['07']],['Kafka (~16%)',['13']],['Cloud & BigQuery (~16%)',['14','16']]];
+const namedTopics=[['HDFS (~16%)',['05','06']],['Spark (~16%)',['09','10','11']],['Cassandra (~16%)',['07']],['Kafka (~16%)',['13']],['Cloud & BigQuery (~16%)',['14','16']]];
 const namedIds=new Set(namedTopics.flatMap(([,ids])=>ids));
 const otherIds=Object.keys(DATA.topics).sort().filter(id=>!namedIds.has(id)&&regularQuestions.some(q=>q.topic===id));
 const bigTopics=new Map([...namedTopics,['Khác, ôn sớm (~20%)',otherIds]].map(([name,topics],i)=>

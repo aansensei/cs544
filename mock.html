@@ -2,7 +2,7 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CS544 Mock Quiz</title>
+<title>CS544 Mock Exam</title>
 <style>
 :root{color-scheme:light;--ink:#15272b;--muted:#526568;--paper:#f4f7f5;--line:#d9e2dd;--accent:#14665d;--soft:#e7f4ed;--bad:#912f33}
 *{box-sizing:border-box}
@@ -21,6 +21,8 @@ button{font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--
 button.secondary{background:white;border:1px solid var(--line)}
 button:disabled{opacity:.66;cursor:default}
 #progress{font-size:.88rem;color:var(--muted)}
+#timer{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+#timer.over{color:var(--bad)}
 .results{scroll-margin-top:90px;background:var(--soft);padding:18px;border:1px solid #c9ddce;border-radius:12px;margin-top:18px}
 .results h2{font-size:1.4rem}
 .results ul{display:flex;gap:7px 23px;flex-wrap:wrap;padding:0;margin:7px 0 10px;list-style:none}
@@ -59,13 +61,13 @@ header .back-link{display:inline-flex;align-items:center;min-height:42px;margin-
 #retry{margin-top:6px}
 </style>
 <main>
-<header><a class="back-link" href="./">Về trang ôn CS544</a><div class="kicker">CS544</div><h1 id="mock-title" tabindex="-1">Mock Quiz</h1><p>50 câu theo tỉ lệ đề final (khoảng 2 tiếng). Có chấm điểm và giải thích sau khi nộp.</p></header>
+<header><a class="back-link" href="./">Về trang ôn CS544</a><div class="kicker">CS544</div><h1 id="mock-title" tabindex="-1">Mock Exam</h1><p>50 câu trắc nghiệm trong 2 tiếng theo tỉ lệ đề final: HDFS, Spark, Cassandra, Kafka, Cloud/BigQuery mỗi phần ~16% (8 câu), Khác chủ yếu ôn phần đầu ~20% (10 câu). Đồng hồ chạy từ câu chọn đầu tiên. Có chấm điểm và giải thích sau khi nộp.</p></header>
 <div class="toolbar">
   <nav aria-label="Chuyển đến chủ đề"><a href="#HDFS">HDFS</a><a href="#Spark">Spark</a><a href="#Cassandra">Cassandra</a><a href="#Kafka">Kafka</a><a href="#Cloud">Cloud/BQ</a><a href="#Other">Khác</a></nav>
-  <div class="controls"><span id="progress" aria-live="polite">0/50 đã chọn</span><button type="button" id="new-quiz" class="secondary" disabled>Đề mới</button><button type="submit" form="mock" id="submit" disabled>Nộp bài</button></div>
+  <div class="controls"><span id="timer" role="timer" aria-label="Thời gian còn lại">2:00:00</span><span id="progress" aria-live="polite">0/50 đã chọn</span><button type="button" id="new-quiz" class="secondary" disabled>Đề mới</button><button type="submit" form="mock" id="submit" disabled>Nộp bài</button></div>
 </div>
 <section class="results" id="results" tabindex="-1" aria-labelledby="result-title" hidden>
-  <h2 id="result-title"></h2><p id="blanks"></p><ul id="scores"></ul>
+  <h2 id="result-title"></h2><p id="time-used" hidden></p><p id="blanks"></p><ul id="scores"></ul>
   <button type="button" id="retry" class="secondary">Làm lại đề này</button>
 </section>
 <p id="load-status" role="status">Đang tải kho MCQ…</p>
@@ -75,13 +77,14 @@ header .back-link{display:inline-flex;align-items:center;min-height:42px;margin-
 <script>
 'use strict';
 const sections = [
-  { name: 'HDFS', count: 8, topics: ['05'] },
-  { name: 'Spark', count: 8, topics: ['06', '09', '10', '11'] },
-  { name: 'Cassandra', count: 8, topics: ['07'] },
-  { name: 'Kafka', count: 8, topics: ['13'] },
-  { name: 'Cloud', count: 8, topics: ['14', '16'] },
-  { name: 'Other', count: 10 },
+  { name: 'HDFS', label: 'HDFS', share: 16, count: 8, topics: ['05', '06'] },
+  { name: 'Spark', label: 'Spark', share: 16, count: 8, topics: ['09', '10', '11'] },
+  { name: 'Cassandra', label: 'Cassandra', share: 16, count: 8, topics: ['07'] },
+  { name: 'Kafka', label: 'Kafka', share: 16, count: 8, topics: ['13'] },
+  { name: 'Cloud', label: 'Cloud/BigQuery', share: 16, count: 8, topics: ['14', '16'] },
+  { name: 'Other', label: 'Khác', share: 20, count: 10 },
 ];
+const duration = 2 * 60 * 60 * 1000;
 const focusTopics = new Set(sections.flatMap(section => section.topics || []));
 const total = sections.reduce((sum, section) => sum + section.count, 0);
 const key = 'cs544-mock-final-v1';
@@ -147,7 +150,9 @@ function restore() {
       const valid = [...new Set(values.filter(value => Number.isInteger(value) && value >= 0 && value < questions[i].options.length))];
       return questions[i].answer.length > 1 ? valid : valid.slice(0, 1);
     });
-    return { ids: saved.ids, answers, seed: saved.seed >>> 0, submitted: saved.submitted === true };
+    const time = value => Number.isFinite(value) ? value : undefined;
+    return { ids: saved.ids, answers, seed: saved.seed >>> 0, submitted: saved.submitted === true,
+      startedAt: time(saved.startedAt), finishedAt: time(saved.finishedAt) };
   } catch {}
 }
 
@@ -194,18 +199,37 @@ function render() {
   form.innerHTML = sections.map(section => {
     const questions = quiz.ids.slice(start, start + section.count).map((id, i) => renderQuestion(byId.get(id), start + i));
     start += section.count;
-    return `<section class="quiz-section" aria-labelledby="${section.name}"><h2 id="${section.name}">${section.name} <span>${section.count} câu</span></h2>${questions.join('')}</section>`;
+    return `<section class="quiz-section" aria-labelledby="${section.name}"><h2 id="${section.name}">${section.label} <span>${section.count} câu · ~${section.share}%</span></h2>${questions.join('')}</section>`;
   }).join('');
   cards = [...form.querySelectorAll('.question')];
   results.hidden = true;
   submit.hidden = false;
   updateProgress();
+  updateTimer();
   if (quiz.submitted) showResults(false);
 }
 
 function updateProgress() {
   const answered = quiz.answers.filter(answer => answer.length).length;
   $('#progress').textContent = `${answered}/${total} đã chọn`;
+}
+
+function clock(milliseconds) {
+  const seconds = Math.ceil(milliseconds / 1000);
+  const pad = value => String(value).padStart(2, '0');
+  return `${Math.floor(seconds / 3600)}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
+}
+
+function usedTime() {
+  const end = quiz.submitted ? quiz.finishedAt : Date.now();
+  return quiz.startedAt && end ? end - quiz.startedAt : 0;
+}
+
+function updateTimer() {
+  if (!quiz) return;
+  const left = duration - usedTime();
+  $('#timer').textContent = left > 0 ? clock(left) : 'Hết giờ';
+  $('#timer').classList.toggle('over', left <= 0);
 }
 
 function showResults(moveFocus) {
@@ -233,12 +257,14 @@ function showResults(moveFocus) {
     }
     correct += sectionCorrect;
     const score = document.createElement('li');
-    score.textContent = `${section.name} ${sectionCorrect}/${section.count}`;
+    score.textContent = `${section.label} ${sectionCorrect}/${section.count}`;
     return score;
   });
   $('#result-title').textContent = `${correct}/${total} câu đúng`;
   $('#blanks').textContent = `${blank} câu bỏ trống.`;
   $('#blanks').hidden = blank === 0;
+  $('#time-used').textContent = `Thời gian làm bài ${clock(usedTime())}${usedTime() > duration ? ', quá 2 tiếng' : ''}.`;
+  $('#time-used').hidden = !usedTime();
   $('#scores').replaceChildren(...scores);
   results.hidden = false;
   submit.hidden = true;
@@ -252,13 +278,17 @@ form.addEventListener('change', event => {
   const card = event.target.closest('.question');
   if (!card || quiz.submitted) return;
   quiz.answers[cards.indexOf(card)] = [...card.querySelectorAll('input:checked')].map(input => Number(input.value));
+  quiz.startedAt ??= Date.now();
   updateProgress();
+  updateTimer();
   save();
 });
 form.addEventListener('submit', event => {
   event.preventDefault();
   if (!quiz || quiz.submitted) return;
   quiz.submitted = true;
+  quiz.finishedAt = Date.now();
+  updateTimer();
   save();
   showResults(true);
 });
@@ -274,6 +304,8 @@ $('#retry').addEventListener('click', () => {
   if (!confirm('Xóa đáp án đã chọn và làm lại đề này?')) return;
   quiz.answers = quiz.ids.map(() => []);
   quiz.submitted = false;
+  delete quiz.startedAt;
+  delete quiz.finishedAt;
   save();
   render();
   $('#mock-title').focus({ preventScroll: true });
@@ -312,6 +344,7 @@ async function init() {
   }
 }
 
+setInterval(updateTimer, 1000);
 init();
 </script>
 </html>
