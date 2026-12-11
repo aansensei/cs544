@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f7f9"><meta name="description" content="Bài giảng CS544 về HDFS, MapReduce, Spark, MLlib, Cassandra và Kafka kèm mẹo nhớ và câu bẫy."><title>CS544 · Bài giảng</title>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f7f9"><meta name="description" content="Bài giảng CS544 về HDFS, MapReduce, Spark, MLlib, Cassandra, Kafka, Cloud và BigQuery kèm mẹo nhớ và câu bẫy."><title>CS544 · Bài giảng</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#17212e;--muted:#687384;--line:#dbe0e6;--blue:#2459c4;--good:#197444;--bad:#ad2932}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -25,8 +25,8 @@ blockquote{margin:12px 0;padding:2px 14px;border-left:4px solid var(--line);colo
 @media print{.top,.back,details{display:none}body{background:#fff}article{border:0;padding:0}}
 </style></head><body><main id="top">
 <header><h1>Bài giảng CS544</h1><a class="back" href="./">Về trang ôn</a></header>
-<details><summary>Mục lục</summary><ul><li><a href="#0-buc-tranh-tong">0. Bức tranh tổng</a></li><li><a href="#phan-1-hdfs">PHẦN 1: HDFS</a><ul><li><a href="#11-kien-truc">1.1 Kiến trúc</a></li><li><a href="#12-block-khoi">1.2 Block (khối)</a></li><li><a href="#13-anh-oi-hay-hoi">1.3 Đánh đổi (hay hỏi)</a></li><li><a href="#14-replication-across-racks-nhan-ban-qua-nhieu-rack">1.4 Replication across racks (nhân bản qua nhiều rack)</a></li><li><a href="#15-heartbeat-nhip-tim-va-phat-hien-loi">1.5 Heartbeat (nhịp tim) và phát hiện lỗi</a></li><li><a href="#16-oc-file">1.6 Đọc file</a></li><li><a href="#17-ghi-file-pipelined-writes-ghi-kieu-day-chuyen">1.7 Ghi file: pipelined writes (ghi kiểu dây chuyền)</a></li><li><a href="#18-tinh-io-gan-nhu-chac-chan-co">1.8 Tính I/O (gần như chắc chắn có)</a></li><li><a href="#19-data-locality-at-tinh-toan-canh-du-lieu">1.9 Data locality (đặt tính toán cạnh dữ liệu)</a></li><li><a href="#110-load-balance-can-bang-tai">1.10 Load balance (cân bằng tải)</a></li><li><a href="#111-erasure-coding-ma-hoa-chiu-loi">1.11 Erasure coding (mã hóa chịu lỗi)</a></li><li><a href="#112-lenh-hdfs">1.12 Lệnh HDFS</a></li><li><a href="#113-ba-cach-truy-cap-hdfs-va-cac-port">1.13 Ba cách truy cập HDFS và các port</a></li><li><a href="#114-hbase-chay-tren-hdfs">1.14 HBase (chạy trên HDFS)</a></li></ul></li><li><a href="#phan-2-mapreduce-cau-noi-sang-spark">PHẦN 2: MapReduce (cầu nối sang Spark)</a><ul><li><a href="#21-cach-hoat-ong">2.1 Cách hoạt động</a></li><li><a href="#22-sql-ung-voi-giai-oan-nao">2.2 SQL ứng với giai đoạn nào</a></li><li><a href="#23-iem-yeu-cua-mapreduce">2.3 Điểm yếu của MapReduce</a></li><li><a href="#24-data-warehouse-va-data-lake">2.4 Data warehouse và data lake</a></li></ul></li><li><a href="#phan-3-spark">PHẦN 3: Spark</a><ul><li><a href="#31-rdd">3.1 RDD</a></li><li><a href="#32-transformation-va-action-chac-chan-thi">3.2 Transformation và action (chắc chắn thi)</a></li><li><a href="#33-optimization-toi-uu">3.3 Optimization (tối ưu)</a></li><li><a href="#34-partition-va-task">3.4 Partition và task</a></li><li><a href="#35-narrow-va-wide-transformation">3.5 Narrow và wide transformation</a></li><li><a href="#36-caching-luu-em">3.6 Caching (lưu đệm)</a></li><li><a href="#37-ba-tang-api">3.7 Ba tầng API</a></li><li><a href="#38-deployment-trien-khai">3.8 Deployment (triển khai)</a></li><li><a href="#39-oc-va-ghi-du-lieu">3.9 Đọc và ghi dữ liệu</a></li><li><a href="#310-table-va-view-hive">3.10 Table và view (Hive)</a></li><li><a href="#311-distinct-group-window">3.11 DISTINCT, group, window</a></li><li><a href="#312-join">3.12 JOIN</a></li><li><a href="#313-hash-partitioning">3.13 Hash partitioning</a></li><li><a href="#314-ba-toi-uu-cho-group-by">3.14 Ba tối ưu cho GROUP BY</a></li><li><a href="#315-hai-thuat-toan-join-phan-tan-rat-hay-thi">3.15 Hai thuật toán JOIN phân tán (rất hay thi)</a></li></ul></li><li><a href="#phan-4-spark-mllib">PHẦN 4: Spark MLlib</a><ul><li><a href="#41-khai-niem-ml">4.1 Khái niệm ML</a></li><li><a href="#42-api-cua-spark-khac-scikit-learn">4.2 API của Spark (khác scikit-learn)</a></li><li><a href="#43-decision-tree-cay-quyet-inh">4.3 Decision tree (cây quyết định)</a></li><li><a href="#44-planet">4.4 PLANET</a></li></ul></li><li><a href="#phan-5-cassandra">PHẦN 5: Cassandra</a><ul><li><a href="#51-cassandra-la-gi">5.1 Cassandra là gì</a></li><li><a href="#52-keyspace-table-primary-key">5.2 Keyspace, table, primary key</a></li><li><a href="#53-insert-la-upsert-chac-chan-thi">5.3 INSERT là upsert (chắc chắn thi)</a></li><li><a href="#54-query-lam-uoc-gi">5.4 Query làm được gì</a></li><li><a href="#55-ba-cach-chia-du-lieu">5.5 Ba cách chia dữ liệu</a></li><li><a href="#56-token-ring-chac-chan-thi">5.6 Token ring (chắc chắn thi)</a></li><li><a href="#57-vnode">5.7 Vnode</a></li><li><a href="#58-token-map-gossip-coordinator">5.8 Token map, gossip, coordinator</a></li><li><a href="#59-replication-tren-ring">5.9 Replication trên ring</a></li><li><a href="#510-quorum-rf-w-r-hay-thi-nhat">5.10 Quorum: RF, W, R (hay thi nhất)</a></li><li><a href="#511-ack">5.11 ACK</a></li><li><a href="#512-checksum-khi-oc">5.12 Checksum khi đọc</a></li><li><a href="#513-conflict-resolution-giai-quyet-xung-ot">5.13 Conflict resolution (giải quyết xung đột)</a></li><li><a href="#514-luu-tren-disk-lsm">5.14 Lưu trên disk: LSM</a></li></ul></li><li><a href="#phan-6-kafka">PHẦN 6: Kafka</a><ul><li><a href="#61-ong-bo-va-bat-ong-bo">6.1 Đồng bộ và bất đồng bộ</a></li><li><a href="#62-vi-sao-can-kafka-etl">6.2 Vì sao cần Kafka: ETL</a></li><li><a href="#63-topic-producer-broker-consumer">6.3 Topic, producer, broker, consumer</a></li><li><a href="#64-partition-chac-chan-thi">6.4 Partition (chắc chắn thi)</a></li><li><a href="#65-ordering-thu-tu">6.5 Ordering (thứ tự)</a></li><li><a href="#66-consumer-offset-batch">6.6 Consumer, offset, batch</a></li><li><a href="#67-consumer-group-chac-chan-thi">6.7 Consumer group (chắc chắn thi)</a></li><li><a href="#68-segment-file-rollover-retention">6.8 Segment file, rollover, retention</a></li><li><a href="#69-replication-trong-kafka">6.9 Replication trong Kafka</a></li><li><a href="#610-committed-chac-chan-thi">6.10 Committed (chắc chắn thi)</a></li><li><a href="#611-failover-chuyen-leader">6.11 Failover (chuyển leader)</a></li><li><a href="#612-acks-va-hai-anomaly">6.12 acks và hai anomaly</a></li><li><a href="#613-semantics-am-bao-gui-may-lan">6.13 Semantics (đảm bảo gửi mấy lần)</a></li><li><a href="#614-idempotent-lam-lai-van-vay">6.14 Idempotent (làm lại vẫn vậy)</a></li><li><a href="#615-offset-phia-consumer-hay-gai">6.15 Offset phía consumer (hay gài)</a></li><li><a href="#616-demo-kafka">6.16 Demo Kafka</a></li></ul></li><li><a href="#phan-7-on-10-phut-truoc-gio-thi">PHẦN 7: Ôn 10 phút trước giờ thi</a><ul><li><a href="#con-so">Con số</a></li><li><a href="#viet-tat">Viết tắt</a></li><li><a href="#24-cau-bay">24 câu bẫy</a></li><li><a href="#mot-cau-cho-moi-phan">Một câu cho mỗi phần</a></li></ul></li></ul></details>
-<article><p>Nguồn: slide (Hadoop Ecosystem, MapReduce and Spark, Spark SQL, Spark Internals, MLlib, HBase, Cassandra, Streaming), lecture 10/21 và 10/23, demo HDFS, Spark, Cassandra, Kafka, deck 07 đến 10, đề cũ.</p>
+<details><summary>Mục lục</summary><ul><li><a href="#0-buc-tranh-tong">0. Bức tranh tổng</a></li><li><a href="#phan-1-hdfs">PHẦN 1: HDFS</a><ul><li><a href="#11-kien-truc">1.1 Kiến trúc</a></li><li><a href="#12-block-khoi">1.2 Block (khối)</a></li><li><a href="#13-anh-oi-hay-hoi">1.3 Đánh đổi (hay hỏi)</a></li><li><a href="#14-replication-across-racks-nhan-ban-qua-nhieu-rack">1.4 Replication across racks (nhân bản qua nhiều rack)</a></li><li><a href="#15-heartbeat-nhip-tim-va-phat-hien-loi">1.5 Heartbeat (nhịp tim) và phát hiện lỗi</a></li><li><a href="#16-oc-file">1.6 Đọc file</a></li><li><a href="#17-ghi-file-pipelined-writes-ghi-kieu-day-chuyen">1.7 Ghi file: pipelined writes (ghi kiểu dây chuyền)</a></li><li><a href="#18-tinh-io-gan-nhu-chac-chan-co">1.8 Tính I/O (gần như chắc chắn có)</a></li><li><a href="#19-data-locality-at-tinh-toan-canh-du-lieu">1.9 Data locality (đặt tính toán cạnh dữ liệu)</a></li><li><a href="#110-load-balance-can-bang-tai">1.10 Load balance (cân bằng tải)</a></li><li><a href="#111-erasure-coding-ma-hoa-chiu-loi">1.11 Erasure coding (mã hóa chịu lỗi)</a></li><li><a href="#112-lenh-hdfs">1.12 Lệnh HDFS</a></li><li><a href="#113-ba-cach-truy-cap-hdfs-va-cac-port">1.13 Ba cách truy cập HDFS và các port</a></li><li><a href="#114-hbase-chay-tren-hdfs">1.14 HBase (chạy trên HDFS)</a></li></ul></li><li><a href="#phan-2-mapreduce-cau-noi-sang-spark">PHẦN 2: MapReduce (cầu nối sang Spark)</a><ul><li><a href="#21-cach-hoat-ong">2.1 Cách hoạt động</a></li><li><a href="#22-sql-ung-voi-giai-oan-nao">2.2 SQL ứng với giai đoạn nào</a></li><li><a href="#23-iem-yeu-cua-mapreduce">2.3 Điểm yếu của MapReduce</a></li><li><a href="#24-data-warehouse-va-data-lake">2.4 Data warehouse và data lake</a></li></ul></li><li><a href="#phan-3-spark">PHẦN 3: Spark</a><ul><li><a href="#31-rdd">3.1 RDD</a></li><li><a href="#32-transformation-va-action-chac-chan-thi">3.2 Transformation và action (chắc chắn thi)</a></li><li><a href="#33-optimization-toi-uu">3.3 Optimization (tối ưu)</a></li><li><a href="#34-partition-va-task">3.4 Partition và task</a></li><li><a href="#35-narrow-va-wide-transformation">3.5 Narrow và wide transformation</a></li><li><a href="#36-caching-luu-em">3.6 Caching (lưu đệm)</a></li><li><a href="#37-ba-tang-api">3.7 Ba tầng API</a></li><li><a href="#38-deployment-trien-khai">3.8 Deployment (triển khai)</a></li><li><a href="#39-oc-va-ghi-du-lieu">3.9 Đọc và ghi dữ liệu</a></li><li><a href="#310-table-va-view-hive">3.10 Table và view (Hive)</a></li><li><a href="#311-distinct-group-window">3.11 DISTINCT, group, window</a></li><li><a href="#312-join">3.12 JOIN</a></li><li><a href="#313-hash-partitioning">3.13 Hash partitioning</a></li><li><a href="#314-ba-toi-uu-cho-group-by">3.14 Ba tối ưu cho GROUP BY</a></li><li><a href="#315-hai-thuat-toan-join-phan-tan-rat-hay-thi">3.15 Hai thuật toán JOIN phân tán (rất hay thi)</a></li></ul></li><li><a href="#phan-4-spark-mllib">PHẦN 4: Spark MLlib</a><ul><li><a href="#41-khai-niem-ml">4.1 Khái niệm ML</a></li><li><a href="#42-api-cua-spark-khac-scikit-learn">4.2 API của Spark (khác scikit-learn)</a></li><li><a href="#43-decision-tree-cay-quyet-inh">4.3 Decision tree (cây quyết định)</a></li><li><a href="#44-planet">4.4 PLANET</a></li></ul></li><li><a href="#phan-5-cassandra">PHẦN 5: Cassandra</a><ul><li><a href="#51-cassandra-la-gi">5.1 Cassandra là gì</a></li><li><a href="#52-keyspace-table-primary-key">5.2 Keyspace, table, primary key</a></li><li><a href="#53-insert-la-upsert-chac-chan-thi">5.3 INSERT là upsert (chắc chắn thi)</a></li><li><a href="#54-query-lam-uoc-gi">5.4 Query làm được gì</a></li><li><a href="#55-ba-cach-chia-du-lieu">5.5 Ba cách chia dữ liệu</a></li><li><a href="#56-token-ring-chac-chan-thi">5.6 Token ring (chắc chắn thi)</a></li><li><a href="#57-vnode">5.7 Vnode</a></li><li><a href="#58-token-map-gossip-coordinator">5.8 Token map, gossip, coordinator</a></li><li><a href="#59-replication-tren-ring">5.9 Replication trên ring</a></li><li><a href="#510-quorum-rf-w-r-hay-thi-nhat">5.10 Quorum: RF, W, R (hay thi nhất)</a></li><li><a href="#511-ack">5.11 ACK</a></li><li><a href="#512-checksum-khi-oc">5.12 Checksum khi đọc</a></li><li><a href="#513-conflict-resolution-giai-quyet-xung-ot">5.13 Conflict resolution (giải quyết xung đột)</a></li><li><a href="#514-luu-tren-disk-lsm">5.14 Lưu trên disk: LSM</a></li></ul></li><li><a href="#phan-6-kafka">PHẦN 6: Kafka</a><ul><li><a href="#61-ong-bo-va-bat-ong-bo">6.1 Đồng bộ và bất đồng bộ</a></li><li><a href="#62-vi-sao-can-kafka-etl">6.2 Vì sao cần Kafka: ETL</a></li><li><a href="#63-topic-producer-broker-consumer">6.3 Topic, producer, broker, consumer</a></li><li><a href="#64-partition-chac-chan-thi">6.4 Partition (chắc chắn thi)</a></li><li><a href="#65-ordering-thu-tu">6.5 Ordering (thứ tự)</a></li><li><a href="#66-consumer-offset-batch">6.6 Consumer, offset, batch</a></li><li><a href="#67-consumer-group-chac-chan-thi">6.7 Consumer group (chắc chắn thi)</a></li><li><a href="#68-segment-file-rollover-retention">6.8 Segment file, rollover, retention</a></li><li><a href="#69-replication-trong-kafka">6.9 Replication trong Kafka</a></li><li><a href="#610-committed-chac-chan-thi">6.10 Committed (chắc chắn thi)</a></li><li><a href="#611-failover-chuyen-leader">6.11 Failover (chuyển leader)</a></li><li><a href="#612-acks-va-hai-anomaly">6.12 acks và hai anomaly</a></li><li><a href="#613-semantics-am-bao-gui-may-lan">6.13 Semantics (đảm bảo gửi mấy lần)</a></li><li><a href="#614-idempotent-lam-lai-van-vay">6.14 Idempotent (làm lại vẫn vậy)</a></li><li><a href="#615-offset-phia-consumer-hay-gai">6.15 Offset phía consumer (hay gài)</a></li><li><a href="#616-demo-kafka">6.16 Demo Kafka</a></li></ul></li><li><a href="#phan-7-cloud-va-bigquery">PHẦN 7: Cloud và BigQuery</a><ul><li><a href="#71-iaas-paas-lock-in">7.1 IaaS, PaaS, lock in</a></li><li><a href="#72-compute-va-tien">7.2 Compute và tiền</a></li><li><a href="#73-disk-zone-network">7.3 Disk, zone, network</a></li><li><a href="#74-he-nao-thay-he-nao-chac-chan-thi">7.4 Hệ nào thay hệ nào (chắc chắn thi)</a></li><li><a href="#75-open-source-license">7.5 Open source license</a></li><li><a href="#76-bigquery-ben-trong">7.6 BigQuery bên trong</a></li><li><a href="#77-ba-loai-bang-va-python">7.7 Ba loại bảng và Python</a></li><li><a href="#78-materialized-view-va-dataform">7.8 Materialized view và Dataform</a></li><li><a href="#79-array-struct-cross-join-hay-ra-tinh-toan">7.9 ARRAY, STRUCT, cross join (hay ra tính toán)</a></li><li><a href="#710-geographic-data">7.10 Geographic data</a></li><li><a href="#711-bigquery-ml">7.11 BigQuery ML</a></li><li><a href="#712-hai-kieu-tinh-tien-chac-chan-thi">7.12 Hai kiểu tính tiền (chắc chắn thi)</a></li><li><a href="#713-giam-va-kiem-soat-chi-phi">7.13 Giảm và kiểm soát chi phí</a></li><li><a href="#714-partitioning-va-clustering">7.14 Partitioning và clustering</a></li><li><a href="#715-nhanh-oc-hay-nhanh-ghi">7.15 Nhanh đọc hay nhanh ghi</a></li></ul></li><li><a href="#phan-8-on-10-phut-truoc-gio-thi">PHẦN 8: Ôn 10 phút trước giờ thi</a><ul><li><a href="#con-so">Con số</a></li><li><a href="#viet-tat">Viết tắt</a></li><li><a href="#30-cau-bay">30 câu bẫy</a></li><li><a href="#mot-cau-cho-moi-phan">Một câu cho mỗi phần</a></li></ul></li></ul></details>
+<article><p>Nguồn: slide (Hadoop Ecosystem, MapReduce and Spark, Spark SQL, Spark Internals, MLlib, HBase, Cassandra, Streaming, Cloud, BigQuery), lecture 10/21 và 10/23, demo HDFS, Spark, Cassandra, Kafka, Cloud, deck 07 đến 11, đề cũ.</p>
 <p>Ký hiệu: <strong>Mẹo</strong> là câu để nhớ lúc thi. <strong>Bẫy</strong> là chỗ đề hay gài.</p>
 <h2 id="0-buc-tranh-tong">0. Bức tranh tổng</h2>
 <p>Google công bố 3 paper (bài báo), Hadoop làm bản open source (mã nguồn mở).</p>
@@ -1828,7 +1828,609 @@ while True:
 <li>Đọc <code>odd_nums</code> thấy số nhảy giữa partition 0 và 1 vì <strong>không có key</strong>.</li>
 </ul>
 <p class="tip"><strong>Mẹo:</strong> không key thì <strong>xoay vòng</strong>, đừng mong thứ tự.</p>
-<h2 id="phan-7-on-10-phut-truoc-gio-thi">PHẦN 7: Ôn 10 phút trước giờ thi</h2>
+<h2 id="phan-7-cloud-va-bigquery">PHẦN 7: Cloud và BigQuery</h2>
+<p>Đề final khoảng 16%. Hay hỏi nhất: IaaS/PaaS, egress, spot, bảng nào thay hệ nào, đếm row cross join, tiền BigQuery, ML.</p>
+<h3 id="71-iaas-paas-lock-in">7.1 IaaS, PaaS, lock in</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>IaaS</strong> (Infrastructure as a Service)</th>
+<th><strong>PaaS</strong> (Platform as a Service)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thuê gì</td>
+<td>máy ảo, disk, mạng</td>
+<td>hệ thống đã cài sẵn</td>
+</tr>
+<tr>
+<td>Ví dụ</td>
+<td><strong>EC2</strong> (Elastic Compute Cloud, VM của AWS)</td>
+<td>database, BigQuery, nền tảng ML</td>
+</tr>
+<tr>
+<td>Linh hoạt</td>
+<td>cao, cài gì cũng được</td>
+<td>thấp, dễ dùng</td>
+</tr>
+<tr>
+<td>Lock in</td>
+<td>ít</td>
+<td><strong>nhiều</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Lock in</strong> (bị khóa chân): khó chuyển sang cloud khác, vì <strong>egress đắt</strong> và code bám vào dịch vụ riêng.</li>
+<li>Cloud lớn: <strong>AWS, Azure, GCP</strong>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>IaaS thuê đất tự xây, PaaS thuê nhà ở luôn.</strong></p>
+<h3 id="72-compute-va-tien">7.2 Compute và tiền</h3>
+<ul>
+<li><strong>1 VM chạy 100 giờ = 100 VM chạy 1 giờ</strong> về tiền (cùng đơn giá). Một VM một tháng khoảng 744 giờ, khoảng 25 USD, bằng 744 VM trong 1 giờ.</li>
+<li><strong>Tenant</strong> (khách thuê): <strong>multi-tenant</strong> là nhiều khách chung máy thật (<strong>rẻ</strong>), <strong>sole-tenant</strong> là một khách một máy (cách ly tốt, đắt).</li>
+<li>Dạng thuê: VM, container (<strong>Kubernetes</strong>), <strong>serverless function</strong> (trả theo mili giây).</li>
+<li><strong>Kubernetes</strong> làm được <strong>bin packing</strong> (xếp container vào máy), Compose thì không.</li>
+<li><strong>COS</strong> = Container-Optimized OS.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Loại VM</th>
+<th>Giá</th>
+<th>Bị lấy lại không</th>
+<th>Hợp với</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>On-demand</strong></td>
+<td>cố định, cao</td>
+<td>không</td>
+<td>cần máy đúng giờ</td>
+</tr>
+<tr>
+<td><strong>Spot</strong></td>
+<td>lên xuống, rẻ</td>
+<td><strong>có</strong> (preempted)</td>
+<td>batch job chạy mỗi ngày, hoãn được</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Billing model</th>
+<th>Đặc điểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fixed</strong></td>
+<td>trả đều, hay phí (VM)</td>
+</tr>
+<tr>
+<td><strong>Auto scaling</strong></td>
+<td>tự tăng giảm, thường <strong>không về 0</strong> được</td>
+</tr>
+<tr>
+<td><strong>Pay as you go</strong></td>
+<td>dùng bao nhiêu trả bấy nhiêu (<strong>AWS Lambda</strong>), hợp tải <strong>bursty</strong> (giật cục)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Free tier:</strong> miễn phí tới một hạn mức, vượt mới tính.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Hoãn được thì spot. Giật cục thì pay as you go.</strong></p>
+<h3 id="73-disk-zone-network">7.3 Disk, zone, network</h3>
+<ul>
+<li><strong>Tắt VM vẫn trả tiền disk</strong>. Xóa VM mới hết.</li>
+<li>Thứ bậc: <strong>continent, region, zone</strong> (lớn đến nhỏ). <strong>Region chứa zone.</strong> Node cùng zone có thể chết cùng nhau (điện, router).</li>
+<li><strong>Ingress</strong> (dữ liệu vào) thường <strong>miễn phí</strong>. <strong>Egress</strong> (dữ liệu ra) <strong>tốn tiền</strong>.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Gửi đi đâu</th>
+<th>Giá egress khoảng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cùng zone</td>
+<td><strong>miễn phí</strong></td>
+</tr>
+<tr>
+<td>Cùng region</td>
+<td>0.01 USD/GB</td>
+</tr>
+<tr>
+<td>Cùng châu lục</td>
+<td>0.05 USD/GB</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>0.085 USD/GB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>VM sau <strong>NAT</strong>: muốn người ngoài truy cập thì bind vào <strong>internal IP</strong> (<code>10.128.0.6</code>), không phải external IP hay <code>127.0.0.1</code>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Vào free, ra tốn, càng xa càng đắt.</strong></p>
+<h3 id="74-he-nao-thay-he-nao-chac-chan-thi">7.4 Hệ nào thay hệ nào (chắc chắn thi)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Môn đã học</th>
+<th>Bên Google, cloud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GFS</strong> (cũ)</td>
+<td><strong>Colossus</strong> (mới, bỏ được điểm nghẽn một NameNode)</td>
+</tr>
+<tr>
+<td><strong>HDFS</strong></td>
+<td><strong>GCS bucket</strong> (Google Cloud Storage, chứa object)</td>
+</tr>
+<tr>
+<td><strong>Spark</strong></td>
+<td><strong>BigQuery</strong></td>
+</tr>
+<tr>
+<td><strong>HBase</strong></td>
+<td><strong>BigTable</strong> (hỗ trợ cả HBase API)</td>
+</tr>
+<tr>
+<td><strong>Cassandra</strong></td>
+<td><strong>DynamoDB</strong>, BigTable (hai nguồn gốc)</td>
+</tr>
+<tr>
+<td><strong>Kafka</strong></td>
+<td>Confluent Kafka (bản đóng, nhiều tính năng)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>GCS connector</strong> cho phép Spark dùng GCS thay HDFS.</li>
+<li>Dùng bucket qua Python: <code>fs.GcsFileSystem()</code> của pyarrow.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>File vào GCS, query vào BigQuery, từng row vào BigTable.</strong></p>
+<h3 id="75-open-source-license">7.5 Open source license</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>License</th>
+<th>Sửa rồi bán thì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GPL</strong></td>
+<td>phải <strong>công khai code</strong> đã sửa</td>
+</tr>
+<tr>
+<td><strong>MIT, BSD</strong></td>
+<td>được đóng code</td>
+</tr>
+<tr>
+<td><strong>Apache</strong></td>
+<td>giống MIT/BSD, thêm phần <strong>patent</strong> (bằng sáng chế)</td>
+</tr>
+</tbody>
+</table></div>
+<p>HDFS, Spark, Cassandra, Kafka đều là <strong>Apache</strong>. Công ty bán bản riêng: Databricks (Spark), DataStax (Cassandra), Confluent (Kafka).</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>GPL bắt mở, Apache lo patent.</strong></p>
+<h3 id="76-bigquery-ben-trong">7.6 BigQuery bên trong</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phần</th>
+<th>Là gì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query engine</td>
+<td><strong>Dremel</strong> (thay phần lớn MapReduce ở Google)</td>
+</tr>
+<tr>
+<td>Storage engine</td>
+<td>file <strong>Capacitor</strong> trên <strong>Colossus</strong></td>
+</tr>
+<tr>
+<td>Cấu trúc</td>
+<td><strong>project, dataset, table</strong> (và model)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Định dạng cột: <strong>ColumnIO</strong> (cũ, gợi ý ra <strong>Parquet</strong>), sau thay bằng <strong>Capacitor</strong>.</li>
+<li><strong>Run-length encoding:</strong> giá trị lặp liên tiếp ghi thành "3 apple".</li>
+<li><strong>Dictionary encoding:</strong> thay chuỗi bằng mã số <code>{"apple": 1, "banana": 2}</code>.</li>
+<li>BigQuery với storage của nó là <strong>data warehouse</strong>. Query nguồn ngoài thì giống <strong>data lake</strong>. Ranh giới <strong>mờ</strong>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Dremel chạy, Capacitor chứa, Colossus giữ.</strong></p>
+<h3 id="77-ba-loai-bang-va-python">7.7 Ba loại bảng và Python</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Loại</th>
+<th>Dữ liệu ở đâu</th>
+<th>Đặc điểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Standard table</strong></td>
+<td>copy vào BigQuery (Capacitor)</td>
+<td>nhanh, rẻ khi query</td>
+</tr>
+<tr>
+<td><strong>External table</strong></td>
+<td>vẫn ở GCS, Google Sheets</td>
+<td>gốc đổi thì thấy ngay</td>
+</tr>
+<tr>
+<td><strong>View</strong></td>
+<td>không có, chỉ lưu query</td>
+<td>luôn mới, query tốn hơn</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-sql">LOAD DATA OVERWRITE test.standard_table
+FROM FILES(uris=[&quot;gs://bucket/file.parquet&quot;], format=&quot;parquet&quot;);
+
+CREATE EXTERNAL TABLE test.external_table
+OPTIONS(uris=[&quot;gs://bucket/file.parquet&quot;], format=&quot;parquet&quot;);
+</code></pre>
+<p>Muốn query dữ liệu ở <strong>định dạng Capacitor</strong> thì dùng <strong>load job</strong>.</p>
+<pre><code class="language-python">bq = bigquery.Client(project=&quot;cs544f26&quot;)
+df = bq.query(&quot;SELECT ...&quot;).to_dataframe()        # pandas
+gdf = bq.query(&quot;SELECT ...&quot;).to_geodataframe()    # geopandas
+</code></pre>
+<p>Trong notebook: <code>%load_ext bigquery_magics</code> rồi viết <code>%%bigquery df</code>. Đăng nhập trên VM: <code>gcloud auth application-default login</code>.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>load là chép vào, external là chỉ tay ra.</strong></p>
+<h3 id="78-materialized-view-va-dataform">7.8 Materialized view và Dataform</h3>
+<ul>
+<li>Môn này dùng <strong>bảng thường làm "materialized view"</strong>: <code>CREATE TABLE beach_animals AS SELECT ...</code>.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>View</th>
+<th>Table (materialized)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query</td>
+<td>chậm và tốn hơn</td>
+<td><strong>nhanh, rẻ</strong></td>
+</tr>
+<tr>
+<td>Gốc đổi</td>
+<td><strong>thấy ngay</strong></td>
+<td>không thấy</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Cập nhật không phải cứ chạy lại câu <code>CREATE TABLE</code> (bảng đã có, và bảng nguồn có thể phải chạy trước). Ghi đè thì <code>CREATE OR REPLACE TABLE</code>.</li>
+<li>Phụ thuộc giữa các bảng tạo thành <strong>DAG</strong> (đồ thị có hướng không vòng).</li>
+<li><strong>Dataform:</strong> quản lý DAG đó. Viết <strong>SQLX</strong>, trỏ bảng khác bằng <code>${ref("loans")}</code>, tự suy ra thứ tự chạy, nối Git, đặt lịch được. Bản thân <strong>miễn phí</strong>, chỉ trả tiền BigQuery.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>view luôn mới, table luôn nhanh, Dataform nhớ thứ tự.</strong></p>
+<h3 id="79-array-struct-cross-join-hay-ra-tinh-toan">7.9 ARRAY, STRUCT, cross join (hay ra tính toán)</h3>
+<ul>
+<li><strong>ARRAY</strong> (repeated): <code>C[OFFSET(0)]</code> là phần tử <strong>đầu</strong> (đếm từ 0). <code>ARRAY_LENGTH(C)</code> là số phần tử.</li>
+<li><strong>STRUCT</strong> (record): <code>s.name</code>.</li>
+<li><strong>CROSS JOIN:</strong> mọi row A ghép mọi row B, <strong>không có ON</strong> (lọc bằng <code>WHERE</code>). Dấu phẩy <code>FROM t1, t2</code> cũng là cross join.</li>
+<li><strong>UNNEST(C):</strong> bung mỗi phần tử array thành một row.</li>
+<li><strong>Correlated cross join:</strong> chỉ ghép trong <strong>cùng một row gốc</strong>, không ghép chéo row này sang row kia.</li>
+</ul>
+<p><strong>Cách đếm: nhân độ dài các array trong từng row, rồi cộng các row.</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Tính</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1, [2,3], [4,5]</code></td>
+<td>2 × 2 = 4</td>
+</tr>
+<tr>
+<td><code>6, [7], [8,9,10]</code></td>
+<td>1 × 3 = 3</td>
+</tr>
+<tr>
+<td><strong>Tổng</strong></td>
+<td><strong>7</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>Trong row thì nhân, giữa row thì cộng.</strong></p>
+<h3 id="710-geographic-data">7.10 Geographic data</h3>
+<ul>
+<li>Mặc định dùng <strong>kinh độ, vĩ độ</strong>, không có độ cao.</li>
+<li><code>ST_GEOGPOINT(long, lat)</code>: <strong>kinh độ đứng trước</strong>.</li>
+<li><code>ST_MAKELINE</code>, <code>ST_MAKEPOLYGON</code>: đường, vùng.</li>
+<li><code>ST_DISTANCE(a, b)</code> tính ra <strong>mét</strong> (chia 1000 ra km). <code>ST_Within</code> nằm trong, <code>ST_DWithin(a, b, 50000)</code> cách không quá 50 km.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Ra mấy dòng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ST_CENTROID(geom)</code></td>
+<td><strong>mỗi hình một tâm</strong> (nhiều dòng)</td>
+</tr>
+<tr>
+<td><code>ST_CENTROID_AGG(geom)</code></td>
+<td><strong>một tâm</strong> chung</td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> có chữ <strong>AGG</strong> là <strong>gộp</strong> lại còn một.</p>
+<h3 id="711-bigquery-ml">7.11 BigQuery ML</h3>
+<pre><code class="language-sql">CREATE OR REPLACE MODEL demo.m2
+TRANSFORM(x1, POWER(x1,2) AS x1_2, y)
+OPTIONS(model_type='LINEAR_REG', INPUT_LABEL_COLS=['y'])
+AS
+SELECT x1, y FROM demo.table2;
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Làm gì</th>
+<th>Phải truyền</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ML.WEIGHTS</code></td>
+<td>xem hệ số</td>
+<td><code>MODEL m</code></td>
+</tr>
+<tr>
+<td><code>ML.PREDICT</code></td>
+<td>dự đoán</td>
+<td><code>MODEL m</code>, query có <strong>feature</strong></td>
+</tr>
+<tr>
+<td><code>ML.EVALUATE</code></td>
+<td>chấm điểm (r2_score)</td>
+<td><code>MODEL m</code>, query có <strong>feature và label</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>TRANSFORM:</strong> tạo feature mới (ví dụ bình phương) để model tuyến tính bắt được quan hệ cong. Demo: r2 từ 0.92 lên 0.9999.</li>
+<li><strong>One-hot encoding</strong> cho cột chữ: BigQuery <strong>tự làm</strong>.</li>
+<li><code>AI.CLASSIFY(value, ["A","B","C"])</code>: dùng LLM phân loại ngay trong query.</li>
+<li><code>model_type</code>: <code>LINEAR_REG</code>, <code>LOGISTIC_REG</code>, <code>KMEANS</code>, và nhiều loại khác.</li>
+</ul>
+<p><strong>Train/test split mặc định:</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Số row</th>
+<th>Chia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dưới 500</td>
+<td><strong>100% train</strong></td>
+</tr>
+<tr>
+<td>dưới 50 nghìn</td>
+<td>80% train</td>
+</tr>
+<tr>
+<td>lớn hơn</td>
+<td>10 nghìn row để test</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nên <strong>tự chia</strong>: <code>rand() &lt; 0.25 AS test</code> và <code>DATA_SPLIT_METHOD="NO_SPLIT"</code>, vì mặc định lạ và bản chia chỉ giữ <strong>48 giờ</strong>.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>WEIGHTS chỉ cần model. PREDICT cần đề bài. EVALUATE cần đề bài và đáp án.</strong></p>
+<h3 id="712-hai-kieu-tinh-tien-chac-chan-thi">7.12 Hai kiểu tính tiền (chắc chắn thi)</h3>
+<p><strong>Slot</strong> là đơn vị compute, khoảng <strong>½ core và 1 GB RAM</strong>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Capacity</strong></th>
+<th><strong>On-demand</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trả cho</td>
+<td><strong>slot</strong> (CPU và RAM), khoảng 0.96 USD một slot một ngày</td>
+<td><strong>Colossus I/O</strong> (số byte đọc), khoảng 6.25 USD/TB sau free tier</td>
+</tr>
+<tr>
+<td>Miễn phí</td>
+<td>Colossus I/O</td>
+<td>slot</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td><strong>trả</strong></td>
+<td><strong>trả</strong></td>
+</tr>
+<tr>
+<td>Ưu tiên</td>
+<td><strong>được trước</strong></td>
+<td>dùng slot <strong>thừa</strong> (tới 2000), <strong>bị preempt được</strong></td>
+</tr>
+<tr>
+<td>Hợp</td>
+<td>chi phí ổn định, đoán trước được</td>
+<td>lúc dùng lúc không</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Preemptible:</strong> task bị ngắt để nhường. Task BigQuery <strong>atomic và idempotent</strong> nên vẫn <strong>exactly once</strong>.</li>
+<li><strong>Bẫy:</strong> "on-demand" của <strong>VM</strong> là <strong>không</strong> bị lấy lại, còn của <strong>BigQuery</strong> thì <strong>bị</strong>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Capacity mua ghế, on-demand mua theo byte, storage ai cũng trả.</strong></p>
+<h3 id="713-giam-va-kiem-soat-chi-phi">7.13 Giảm và kiểm soát chi phí</h3>
+<ul>
+<li>Byte tính tiền: <strong>làm tròn lên</strong> từng MB, <strong>tối thiểu 10 MB</strong>. Nên <code>total_bytes_billed</code> có thể lớn hơn <code>total_bytes_processed</code>.</li>
+<li><strong>Chỉ chọn cột cần</strong> (lưu theo cột). Demo: <code>SELECT *</code> đọc 182 MB, <code>SELECT county_name</code> đọc 0.03 MB.</li>
+<li><strong>Bẫy:</strong> <code>LIMIT 10</code> <strong>không</strong> giảm tiền.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Muốn</th>
+<th>Dùng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Biết trước tốn bao nhiêu</td>
+<td><code>QueryJobConfig(dry_run=True)</code></td>
+</tr>
+<tr>
+<td>Chặn một query</td>
+<td><code>maximum_bytes_billed=200*1024**2</code></td>
+</tr>
+<tr>
+<td>Chặn theo ngày</td>
+<td>quota trong console</td>
+</tr>
+<tr>
+<td>Xem query đắt nhất</td>
+<td><code>INFORMATION_SCHEMA.JOBS_BY_PROJECT</code></td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>dry run xem giá, max bytes chặn giá.</strong></p>
+<h3 id="714-partitioning-va-clustering">7.14 Partitioning và clustering</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>PARTITION BY</strong></th>
+<th><strong>CLUSTER BY</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cách chia</td>
+<td>mỗi giá trị một bảng con</td>
+<td>sắp <strong>nửa vời</strong>: file không chồng khoảng, trong file không thứ tự</td>
+</tr>
+<tr>
+<td>Cột</td>
+<td><strong>rời rạc</strong> (date, int)</td>
+<td>mọi kiểu, nhiều cột</td>
+</tr>
+<tr>
+<td>Giới hạn</td>
+<td>10 nghìn partition mỗi bảng, sửa tối đa 4 nghìn mỗi transaction</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Ví dụ trên slide: bảng 15 MB, partition theo ngày <code>A</code> (3 ngày, mỗi ngày 5 MB), cluster theo <code>B</code> thành khoảng 1 đến 7 và 10 đến 16.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Tính tiền</th>
+<th>Vì sao</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SELECT *</code></td>
+<td>15 MB</td>
+<td>đọc hết</td>
+</tr>
+<tr>
+<td><code>WHERE A = một ngày</code> (partition theo A)</td>
+<td><strong>10 MB</strong></td>
+<td>đọc 5, tối thiểu 10</td>
+</tr>
+<tr>
+<td><code>WHERE A = một ngày</code> (chỉ cluster theo B)</td>
+<td>15 MB</td>
+<td>cluster không giúp cột A</td>
+</tr>
+<tr>
+<td><code>WHERE B BETWEEN 1 AND 5</code></td>
+<td><strong>10 MB</strong></td>
+<td>đọc 7.5, làm tròn lên</td>
+</tr>
+<tr>
+<td><code>WHERE B BETWEEN 5 AND 10</code></td>
+<td>15 MB</td>
+<td>dính cả hai khoảng</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Partition <strong>quá nhiều, quá nhỏ</strong> thì tốn random I/O (cùng nguyên tắc với Cassandra).</li>
+<li>Row mới ghi vào phần <strong>unclustered</strong> để <strong>ghi nhanh</strong>, thỉnh thoảng mới gộp. Đọc thì luôn phải đọc phần đó.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>WHERE đúng cột đã chia mới được giảm tiền.</strong></p>
+<h3 id="715-nhanh-oc-hay-nhanh-ghi">7.15 Nhanh đọc hay nhanh ghi</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Hệ</th>
+<th>Nút vặn</th>
+<th>Ghi nhanh</th>
+<th>Đọc nhanh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BigQuery</td>
+<td>phần unclustered</td>
+<td>nhiều</td>
+<td>ít</td>
+</tr>
+<tr>
+<td>HBase, Cassandra</td>
+<td>compaction</td>
+<td>ít gộp</td>
+<td>gộp thường xuyên</td>
+</tr>
+<tr>
+<td>Cassandra</td>
+<td>quorum</td>
+<td>W thấp, R cao</td>
+<td>R thấp, W cao</td>
+</tr>
+<tr>
+<td>HDFS</td>
+<td>vị trí block</td>
+<td>cùng rack</td>
+<td>khác rack</td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>dọn nhà lúc ghi thì đọc sướng, ghi ẩu thì đọc khổ.</strong></p>
+<h2 id="phan-8-on-10-phut-truoc-gio-thi">PHẦN 8: Ôn 10 phút trước giờ thi</h2>
 <h3 id="con-so">Con số</h3>
 <div class="scroll"><table>
 <thead>
@@ -1882,6 +2484,18 @@ while True:
 <td>Kafka segment</td>
 <td>1 GB</td>
 </tr>
+<tr>
+<td>BigQuery slot</td>
+<td>½ core, 1 GB RAM</td>
+</tr>
+<tr>
+<td>BigQuery tính tiền tối thiểu</td>
+<td>10 MB</td>
+</tr>
+<tr>
+<td>BigQuery partition tối đa</td>
+<td>10 nghìn</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="viet-tat">Viết tắt</h3>
@@ -1930,6 +2544,18 @@ while True:
 <td>Extract Transform Load</td>
 </tr>
 <tr>
+<td>IaaS, PaaS</td>
+<td>Infrastructure, Platform as a Service</td>
+</tr>
+<tr>
+<td>GCP, GCS</td>
+<td>Google Cloud Platform, Cloud Storage</td>
+</tr>
+<tr>
+<td>DAG</td>
+<td>Directed Acyclic Graph</td>
+</tr>
+<tr>
 <td>RPC</td>
 <td>Remote Procedure Call</td>
 </tr>
@@ -1955,7 +2581,7 @@ while True:
 </tr>
 </tbody>
 </table></div>
-<h3 id="24-cau-bay">24 câu bẫy</h3>
+<h3 id="30-cau-bay">30 câu bẫy</h3>
 <ol>
 <li>Dữ liệu có qua NameNode không? <strong>Không.</strong></li>
 <li>Ghi 4 MB, replication 5, client gửi bao nhiêu? <strong>4 MB.</strong></li>
@@ -1981,6 +2607,12 @@ while True:
 <li>Ai đọc được uncommitted? <strong>Chỉ follower.</strong></li>
 <li>Thêm partition có tăng độ bền không? <strong>Không.</strong></li>
 <li>Commit offset trước khi xử lý? <strong>Có thể sót.</strong></li>
+<li>Tắt VM có hết tốn tiền không? <strong>Không, còn disk.</strong></li>
+<li>Cloud tính tiền chiều nào? <strong>Egress.</strong></li>
+<li><code>LIMIT</code> có giảm tiền BigQuery không? <strong>Không.</strong></li>
+<li>Capacity và on-demand cùng trả gì? <strong>Colossus storage.</strong></li>
+<li>Spark giống dịch vụ Google nào? <strong>BigQuery.</strong></li>
+<li><code>ML.PREDICT</code> cần cột label không? <strong>Không.</strong></li>
 </ol>
 <h3 id="mot-cau-cho-moi-phan">Một câu cho mỗi phần</h3>
 <ul>
@@ -1990,6 +2622,7 @@ while True:
 <li><strong>Hiệu năng:</strong> bớt shuffle, chọn đúng partition, cache cái dùng lại.</li>
 <li><strong>Cassandra:</strong> hash partition key, đi vòng đủ RF, R + W &gt; RF.</li>
 <li><strong>Kafka:</strong> cùng key cùng partition, đủ in-sync mới committed, ghi offset cùng kết quả mới chuẩn.</li>
+<li><strong>Cloud:</strong> vào free ra tốn, chọn ít cột, WHERE đúng cột đã chia.</li>
 </ul></article>
 <a class="top" href="#top">Lên đầu</a>
 </main></body></html>
