@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f7f9"><meta name="description" content="Bài giảng CS544 về HDFS, MapReduce, Spark và MLlib kèm mẹo nhớ và câu bẫy."><title>CS544 · Bài giảng HDFS và Spark</title>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f7f9"><meta name="description" content="Bài giảng CS544 về HDFS, MapReduce, Spark, MLlib, Cassandra và Kafka kèm mẹo nhớ và câu bẫy."><title>CS544 · Bài giảng</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#17212e;--muted:#687384;--line:#dbe0e6;--blue:#2459c4;--good:#197444;--bad:#ad2932}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -24,9 +24,9 @@ blockquote{margin:12px 0;padding:2px 14px;border-left:4px solid var(--line);colo
 @media(max-width:540px){details,article{padding:12px}}
 @media print{.top,.back,details{display:none}body{background:#fff}article{border:0;padding:0}}
 </style></head><body><main id="top">
-<header><h1>Bài giảng HDFS và Spark</h1><a class="back" href="./">Về trang ôn</a></header>
-<details><summary>Mục lục</summary><ul><li><a href="#0-buc-tranh-tong">0. Bức tranh tổng</a></li><li><a href="#phan-1-hdfs">PHẦN 1: HDFS</a><ul><li><a href="#11-kien-truc">1.1 Kiến trúc</a></li><li><a href="#12-block-khoi">1.2 Block (khối)</a></li><li><a href="#13-anh-oi-hay-hoi">1.3 Đánh đổi (hay hỏi)</a></li><li><a href="#14-replication-across-racks-nhan-ban-qua-nhieu-rack">1.4 Replication across racks (nhân bản qua nhiều rack)</a></li><li><a href="#15-heartbeat-nhip-tim-va-phat-hien-loi">1.5 Heartbeat (nhịp tim) và phát hiện lỗi</a></li><li><a href="#16-oc-file">1.6 Đọc file</a></li><li><a href="#17-ghi-file-pipelined-writes-ghi-kieu-day-chuyen">1.7 Ghi file: pipelined writes (ghi kiểu dây chuyền)</a></li><li><a href="#18-tinh-io-gan-nhu-chac-chan-co">1.8 Tính I/O (gần như chắc chắn có)</a></li><li><a href="#19-data-locality-at-tinh-toan-canh-du-lieu">1.9 Data locality (đặt tính toán cạnh dữ liệu)</a></li><li><a href="#110-load-balance-can-bang-tai">1.10 Load balance (cân bằng tải)</a></li><li><a href="#111-erasure-coding-ma-hoa-chiu-loi">1.11 Erasure coding (mã hóa chịu lỗi)</a></li><li><a href="#112-lenh-hdfs">1.12 Lệnh HDFS</a></li><li><a href="#113-ba-cach-truy-cap-hdfs-va-cac-port">1.13 Ba cách truy cập HDFS và các port</a></li><li><a href="#114-hbase-chay-tren-hdfs">1.14 HBase (chạy trên HDFS)</a></li></ul></li><li><a href="#phan-2-mapreduce-cau-noi-sang-spark">PHẦN 2: MapReduce (cầu nối sang Spark)</a><ul><li><a href="#21-cach-hoat-ong">2.1 Cách hoạt động</a></li><li><a href="#22-sql-ung-voi-giai-oan-nao">2.2 SQL ứng với giai đoạn nào</a></li><li><a href="#23-iem-yeu-cua-mapreduce">2.3 Điểm yếu của MapReduce</a></li><li><a href="#24-data-warehouse-va-data-lake">2.4 Data warehouse và data lake</a></li></ul></li><li><a href="#phan-3-spark">PHẦN 3: Spark</a><ul><li><a href="#31-rdd">3.1 RDD</a></li><li><a href="#32-transformation-va-action-chac-chan-thi">3.2 Transformation và action (chắc chắn thi)</a></li><li><a href="#33-optimization-toi-uu">3.3 Optimization (tối ưu)</a></li><li><a href="#34-partition-va-task">3.4 Partition và task</a></li><li><a href="#35-narrow-va-wide-transformation">3.5 Narrow và wide transformation</a></li><li><a href="#36-caching-luu-em">3.6 Caching (lưu đệm)</a></li><li><a href="#37-ba-tang-api">3.7 Ba tầng API</a></li><li><a href="#38-deployment-trien-khai">3.8 Deployment (triển khai)</a></li><li><a href="#39-oc-va-ghi-du-lieu">3.9 Đọc và ghi dữ liệu</a></li><li><a href="#310-table-va-view-hive">3.10 Table và view (Hive)</a></li><li><a href="#311-distinct-group-window">3.11 DISTINCT, group, window</a></li><li><a href="#312-join">3.12 JOIN</a></li><li><a href="#313-hash-partitioning">3.13 Hash partitioning</a></li><li><a href="#314-ba-toi-uu-cho-group-by">3.14 Ba tối ưu cho GROUP BY</a></li><li><a href="#315-hai-thuat-toan-join-phan-tan-rat-hay-thi">3.15 Hai thuật toán JOIN phân tán (rất hay thi)</a></li></ul></li><li><a href="#phan-4-spark-mllib">PHẦN 4: Spark MLlib</a><ul><li><a href="#41-khai-niem-ml">4.1 Khái niệm ML</a></li><li><a href="#42-api-cua-spark-khac-scikit-learn">4.2 API của Spark (khác scikit-learn)</a></li><li><a href="#43-decision-tree-cay-quyet-inh">4.3 Decision tree (cây quyết định)</a></li><li><a href="#44-planet">4.4 PLANET</a></li></ul></li><li><a href="#phan-5-on-10-phut-truoc-gio-thi">PHẦN 5: Ôn 10 phút trước giờ thi</a><ul><li><a href="#con-so">Con số</a></li><li><a href="#viet-tat">Viết tắt</a></li><li><a href="#12-cau-bay">12 câu bẫy</a></li><li><a href="#mot-cau-cho-moi-phan">Một câu cho mỗi phần</a></li></ul></li></ul></details>
-<article><p>Nguồn: slide (Hadoop Ecosystem, MapReduce and Spark, Spark SQL, Spark Internals, MLlib, HBase), lecture 10/21 và 10/23, <code>demo hdfs.ipynb</code>, <code>demo spark.ipynb</code>, deck 07 và 08.</p>
+<header><h1>Bài giảng CS544</h1><a class="back" href="./">Về trang ôn</a></header>
+<details><summary>Mục lục</summary><ul><li><a href="#0-buc-tranh-tong">0. Bức tranh tổng</a></li><li><a href="#phan-1-hdfs">PHẦN 1: HDFS</a><ul><li><a href="#11-kien-truc">1.1 Kiến trúc</a></li><li><a href="#12-block-khoi">1.2 Block (khối)</a></li><li><a href="#13-anh-oi-hay-hoi">1.3 Đánh đổi (hay hỏi)</a></li><li><a href="#14-replication-across-racks-nhan-ban-qua-nhieu-rack">1.4 Replication across racks (nhân bản qua nhiều rack)</a></li><li><a href="#15-heartbeat-nhip-tim-va-phat-hien-loi">1.5 Heartbeat (nhịp tim) và phát hiện lỗi</a></li><li><a href="#16-oc-file">1.6 Đọc file</a></li><li><a href="#17-ghi-file-pipelined-writes-ghi-kieu-day-chuyen">1.7 Ghi file: pipelined writes (ghi kiểu dây chuyền)</a></li><li><a href="#18-tinh-io-gan-nhu-chac-chan-co">1.8 Tính I/O (gần như chắc chắn có)</a></li><li><a href="#19-data-locality-at-tinh-toan-canh-du-lieu">1.9 Data locality (đặt tính toán cạnh dữ liệu)</a></li><li><a href="#110-load-balance-can-bang-tai">1.10 Load balance (cân bằng tải)</a></li><li><a href="#111-erasure-coding-ma-hoa-chiu-loi">1.11 Erasure coding (mã hóa chịu lỗi)</a></li><li><a href="#112-lenh-hdfs">1.12 Lệnh HDFS</a></li><li><a href="#113-ba-cach-truy-cap-hdfs-va-cac-port">1.13 Ba cách truy cập HDFS và các port</a></li><li><a href="#114-hbase-chay-tren-hdfs">1.14 HBase (chạy trên HDFS)</a></li></ul></li><li><a href="#phan-2-mapreduce-cau-noi-sang-spark">PHẦN 2: MapReduce (cầu nối sang Spark)</a><ul><li><a href="#21-cach-hoat-ong">2.1 Cách hoạt động</a></li><li><a href="#22-sql-ung-voi-giai-oan-nao">2.2 SQL ứng với giai đoạn nào</a></li><li><a href="#23-iem-yeu-cua-mapreduce">2.3 Điểm yếu của MapReduce</a></li><li><a href="#24-data-warehouse-va-data-lake">2.4 Data warehouse và data lake</a></li></ul></li><li><a href="#phan-3-spark">PHẦN 3: Spark</a><ul><li><a href="#31-rdd">3.1 RDD</a></li><li><a href="#32-transformation-va-action-chac-chan-thi">3.2 Transformation và action (chắc chắn thi)</a></li><li><a href="#33-optimization-toi-uu">3.3 Optimization (tối ưu)</a></li><li><a href="#34-partition-va-task">3.4 Partition và task</a></li><li><a href="#35-narrow-va-wide-transformation">3.5 Narrow và wide transformation</a></li><li><a href="#36-caching-luu-em">3.6 Caching (lưu đệm)</a></li><li><a href="#37-ba-tang-api">3.7 Ba tầng API</a></li><li><a href="#38-deployment-trien-khai">3.8 Deployment (triển khai)</a></li><li><a href="#39-oc-va-ghi-du-lieu">3.9 Đọc và ghi dữ liệu</a></li><li><a href="#310-table-va-view-hive">3.10 Table và view (Hive)</a></li><li><a href="#311-distinct-group-window">3.11 DISTINCT, group, window</a></li><li><a href="#312-join">3.12 JOIN</a></li><li><a href="#313-hash-partitioning">3.13 Hash partitioning</a></li><li><a href="#314-ba-toi-uu-cho-group-by">3.14 Ba tối ưu cho GROUP BY</a></li><li><a href="#315-hai-thuat-toan-join-phan-tan-rat-hay-thi">3.15 Hai thuật toán JOIN phân tán (rất hay thi)</a></li></ul></li><li><a href="#phan-4-spark-mllib">PHẦN 4: Spark MLlib</a><ul><li><a href="#41-khai-niem-ml">4.1 Khái niệm ML</a></li><li><a href="#42-api-cua-spark-khac-scikit-learn">4.2 API của Spark (khác scikit-learn)</a></li><li><a href="#43-decision-tree-cay-quyet-inh">4.3 Decision tree (cây quyết định)</a></li><li><a href="#44-planet">4.4 PLANET</a></li></ul></li><li><a href="#phan-5-cassandra">PHẦN 5: Cassandra</a><ul><li><a href="#51-cassandra-la-gi">5.1 Cassandra là gì</a></li><li><a href="#52-keyspace-table-primary-key">5.2 Keyspace, table, primary key</a></li><li><a href="#53-insert-la-upsert-chac-chan-thi">5.3 INSERT là upsert (chắc chắn thi)</a></li><li><a href="#54-query-lam-uoc-gi">5.4 Query làm được gì</a></li><li><a href="#55-ba-cach-chia-du-lieu">5.5 Ba cách chia dữ liệu</a></li><li><a href="#56-token-ring-chac-chan-thi">5.6 Token ring (chắc chắn thi)</a></li><li><a href="#57-vnode">5.7 Vnode</a></li><li><a href="#58-token-map-gossip-coordinator">5.8 Token map, gossip, coordinator</a></li><li><a href="#59-replication-tren-ring">5.9 Replication trên ring</a></li><li><a href="#510-quorum-rf-w-r-hay-thi-nhat">5.10 Quorum: RF, W, R (hay thi nhất)</a></li><li><a href="#511-ack">5.11 ACK</a></li><li><a href="#512-checksum-khi-oc">5.12 Checksum khi đọc</a></li><li><a href="#513-conflict-resolution-giai-quyet-xung-ot">5.13 Conflict resolution (giải quyết xung đột)</a></li><li><a href="#514-luu-tren-disk-lsm">5.14 Lưu trên disk: LSM</a></li></ul></li><li><a href="#phan-6-kafka">PHẦN 6: Kafka</a><ul><li><a href="#61-ong-bo-va-bat-ong-bo">6.1 Đồng bộ và bất đồng bộ</a></li><li><a href="#62-vi-sao-can-kafka-etl">6.2 Vì sao cần Kafka: ETL</a></li><li><a href="#63-topic-producer-broker-consumer">6.3 Topic, producer, broker, consumer</a></li><li><a href="#64-partition-chac-chan-thi">6.4 Partition (chắc chắn thi)</a></li><li><a href="#65-ordering-thu-tu">6.5 Ordering (thứ tự)</a></li><li><a href="#66-consumer-offset-batch">6.6 Consumer, offset, batch</a></li><li><a href="#67-consumer-group-chac-chan-thi">6.7 Consumer group (chắc chắn thi)</a></li><li><a href="#68-segment-file-rollover-retention">6.8 Segment file, rollover, retention</a></li><li><a href="#69-replication-trong-kafka">6.9 Replication trong Kafka</a></li><li><a href="#610-committed-chac-chan-thi">6.10 Committed (chắc chắn thi)</a></li><li><a href="#611-failover-chuyen-leader">6.11 Failover (chuyển leader)</a></li><li><a href="#612-acks-va-hai-anomaly">6.12 acks và hai anomaly</a></li><li><a href="#613-semantics-am-bao-gui-may-lan">6.13 Semantics (đảm bảo gửi mấy lần)</a></li><li><a href="#614-idempotent-lam-lai-van-vay">6.14 Idempotent (làm lại vẫn vậy)</a></li><li><a href="#615-offset-phia-consumer-hay-gai">6.15 Offset phía consumer (hay gài)</a></li><li><a href="#616-demo-kafka">6.16 Demo Kafka</a></li></ul></li><li><a href="#phan-7-on-10-phut-truoc-gio-thi">PHẦN 7: Ôn 10 phút trước giờ thi</a><ul><li><a href="#con-so">Con số</a></li><li><a href="#viet-tat">Viết tắt</a></li><li><a href="#24-cau-bay">24 câu bẫy</a></li><li><a href="#mot-cau-cho-moi-phan">Một câu cho mỗi phần</a></li></ul></li></ul></details>
+<article><p>Nguồn: slide (Hadoop Ecosystem, MapReduce and Spark, Spark SQL, Spark Internals, MLlib, HBase, Cassandra, Streaming), lecture 10/21 và 10/23, demo HDFS, Spark, Cassandra, Kafka, deck 07 đến 10, đề cũ.</p>
 <p>Ký hiệu: <strong>Mẹo</strong> là câu để nhớ lúc thi. <strong>Bẫy</strong> là chỗ đề hay gài.</p>
 <h2 id="0-buc-tranh-tong">0. Bức tranh tổng</h2>
 <p>Google công bố 3 paper (bài báo), Hadoop làm bản open source (mã nguồn mở).</p>
@@ -946,7 +946,833 @@ dt = DecisionTreeRegressor(featuresCol=&quot;features&quot;, labelCol=&quot;y&qu
 <li><strong>Node của cây không phải node của cluster.</strong></li>
 </ul>
 <p class="tip"><strong>Mẹo:</strong> <strong>To thì gửi số liệu, nhỏ thì gửi dòng.</strong></p>
-<h2 id="phan-5-on-10-phut-truoc-gio-thi">PHẦN 5: Ôn 10 phút trước giờ thi</h2>
+<h2 id="phan-5-cassandra">PHẦN 5: Cassandra</h2>
+<p>Đề final khoảng 16%. Hay hỏi nhất: đếm row, đi vòng token ring, tính R và W, ACK, gossip.</p>
+<h3 id="51-cassandra-la-gi">5.1 Cassandra là gì</h3>
+<ul>
+<li><strong>Database phân tán</strong>, lai hai nguồn: <strong>BigTable</strong> (Google) cho <strong>data model</strong> (mô hình dữ liệu) và cách lưu trên disk, <strong>Dynamo</strong> (Amazon) cho <strong>partitioning</strong> (chia dữ liệu) và <strong>replication</strong> (nhân bản).</li>
+<li><strong>Không có boss.</strong> Mọi node ngang hàng (HDFS có NameNode, Spark có master).</li>
+<li>Cụm gọi là <strong>ring</strong> (vòng). Hai node "kề nhau" trên vòng không có nghĩa là gần nhau trên mạng, và có thể ở nhiều data center.</li>
+<li>Ưu tiên <strong>availability</strong> (luôn phục vụ được) hơn consistency.</li>
+<li>Nhanh cho <strong>OLTP</strong> (đọc ghi từng ít một), <strong>rất tệ cho OLAP</strong> (phân tích cả đống dữ liệu).</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>BigTable cho cái bảng, Dynamo cho cái vòng.</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>HBase</th>
+<th>Cassandra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boss</td>
+<td>có</td>
+<td><strong>không</strong></td>
+</tr>
+<tr>
+<td>Replication</td>
+<td>ở tầng <strong>file system</strong> (HDFS)</td>
+<td>ở tầng <strong>database</strong>, lưu ổ cục bộ</td>
+</tr>
+<tr>
+<td>Thiết kế bảng</td>
+<td><strong>wide row</strong> (dòng rộng)</td>
+<td><strong>wide partition</strong> (partition rộng)</td>
+</tr>
+<tr>
+<td>Ai giữ một dòng</td>
+<td>một RegionServer</td>
+<td><strong>RF</strong> node</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="52-keyspace-table-primary-key">5.2 Keyspace, table, primary key</h3>
+<ul>
+<li><strong>Keyspace</strong> (không gian khóa): giống database, chứa nhiều table, rải trên nhiều node. <strong>Replication factor đặt theo keyspace.</strong></li>
+<li><strong>CQL</strong> (Cassandra Query Language): ngôn ngữ giống SQL.</li>
+</ul>
+<pre><code class="language-sql">create keyspace banking
+with replication={'class': 'SimpleStrategy', 'replication_factor': 2};
+
+CREATE TABLE loans (
+    bank_id INT,
+    bank_name text STATIC,
+    loan_id UUID,
+    amount int,
+    state text,
+    PRIMARY KEY ((bank_id), amount, loan_id)
+) WITH CLUSTERING ORDER BY (amount DESC);
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phần</th>
+<th>Việc của nó</th>
+<th>Trong ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Partition key</strong> (khóa chia)</td>
+<td>quyết định <strong>node nào</strong> giữ</td>
+<td><code>bank_id</code></td>
+</tr>
+<tr>
+<td><strong>Cluster key</strong> (khóa gom)</td>
+<td>quyết định <strong>thứ tự sắp</strong> trong partition</td>
+<td><code>amount</code>, <code>loan_id</code></td>
+</tr>
+<tr>
+<td><strong>Static column</strong> (cột tĩnh)</td>
+<td><strong>một giá trị cho cả partition</strong></td>
+<td><code>bank_name</code></td>
+</tr>
+<tr>
+<td><strong>Primary key</strong> (khóa chính)</td>
+<td>partition key + cluster key, <strong>định danh một row</strong></td>
+<td>cả ba cột trên</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Primary key gồm <strong>ít nhất 1</strong> partition key và <strong>0 hoặc nhiều</strong> cluster key.</li>
+<li>Ngoặc kép bên trong là partition key: <code>((a, b), c)</code> thì <code>a, b</code> chia node, <code>c</code> sắp xếp. Còn <code>(a, b, c)</code> thì chỉ <code>a</code> chia node.</li>
+<li>Thêm cột vào partition key: <strong>nhiều partition hơn, mỗi cái nhỏ hơn</strong>. Bớt đi thì ngược lại.</li>
+<li>Partition quá to: lệch dung lượng, bị <strong>hot partition</strong> (partition nóng). Partition quá vụn: một query phải hỏi nhiều node.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Ngoặc trong chọn nhà, phần còn lại xếp chỗ ngồi.</strong></p>
+<h3 id="53-insert-la-upsert-chac-chan-thi">5.3 INSERT là upsert (chắc chắn thi)</h3>
+<p><strong>Upsert</strong> = chưa có thì thêm, có rồi thì <strong>ghi đè</strong>. Không báo lỗi, không tạo hai row trùng khóa.</p>
+<p>Cách làm câu đếm row: chỉ nhìn <strong>cặp (partition key, cluster key)</strong>, đếm số cặp <strong>khác nhau</strong>, bỏ qua cột thường.</p>
+<p>Ví dụ <code>X</code> là partition key, <code>Y</code> là cluster key, <code>Z</code> cột thường, chèn <code>(2,4,2) (1,1,1) (1,1,4) (2,4,4)</code>:</p>
+<ul>
+<li>Các cặp: (2,4), (1,1), (1,1), (2,4).</li>
+<li>Khác nhau: (2,4) và (1,1). <strong>Còn 2 row.</strong></li>
+</ul>
+<p><strong>Static column trong demo:</strong> chèn chỉ <code>bank_id</code> và <code>bank_name</code> thì hiện một dòng có <code>amount</code> rỗng. Chèn thêm một khoản vay thì dòng rỗng biến mất, và <code>bank_name</code> hiện trên mọi row của partition đó.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Gạch cột cuối, đếm cặp không trùng.</strong></p>
+<h3 id="54-query-lam-uoc-gi">5.4 Query làm được gì</h3>
+<ul>
+<li><strong>Không có JOIN.</strong></li>
+<li><strong>GROUP BY chỉ được trên cột của primary key.</strong> <code>GROUP BY bank_id</code> chạy, <code>GROUP BY state</code> báo lỗi.</li>
+<li><strong>UDT</strong> (User Defined Type, kiểu tự định nghĩa): <code>CREATE TYPE FullName (first TEXT, last TEXT)</code>.</li>
+<li><strong>Prepared statement</strong> (câu lệnh chuẩn bị sẵn): nhanh hơn (không phải parse lại), an toàn (chống SQL injection), đặt được cấu hình như consistency level.</li>
+<li>Python: <code>Cluster(["demo-db-1", "demo-db-2", "demo-db-3"]).connect()</code>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Không JOIN, GROUP BY phải theo khóa.</strong></p>
+<h3 id="55-ba-cach-chia-du-lieu">5.5 Ba cách chia dữ liệu</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Cách</th>
+<th>Ai dùng</th>
+<th>Ưu</th>
+<th>Nhược</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mapping data structure</strong> (bảng tra)</td>
+<td>HDFS NameNode</td>
+<td>đặt đâu cũng được</td>
+<td>bảng to dần theo số block, tốn RAM</td>
+</tr>
+<tr>
+<td><strong>Hash partitioning</strong> <code>hash(key) % N</code></td>
+<td>Spark shuffle</td>
+<td>không cần boss, tính là ra</td>
+<td><strong>không elastic</strong></td>
+</tr>
+<tr>
+<td><strong>Consistent hashing</strong> (băm nhất quán)</td>
+<td>Dynamo, Cassandra</td>
+<td><strong>elastic</strong></td>
+<td>phải giữ token map</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Elasticity</strong> (co giãn) = thêm bớt máy mà không phải chuyển phần lớn dữ liệu.</li>
+<li>Hash partitioning từ N−1 lên N máy phải chuyển khoảng <strong>(N−1)/N</strong> dữ liệu. Demo: chia 26 chữ cái từ 4 sang 5 máy, chỉ khoảng <strong>11%</strong> ở yên.</li>
+<li>Consistent hashing chỉ chuyển phần <strong>bằng cỡ khoảng mới</strong> so với cả vòng.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Chia dư thì đổi N là dọn cả nhà. Vòng thì chỉ dọn một khúc.</strong></p>
+<h3 id="56-token-ring-chac-chan-thi">5.6 Token ring (chắc chắn thi)</h3>
+<ul>
+<li><strong>Token của node:</strong> hệ thống <strong>tự chọn</strong> (không hash).</li>
+<li><strong>Token của row:</strong> <code>hash(partition key)</code>. Chỉ hash <strong>dữ liệu</strong>.</li>
+<li>Row thuộc về node có token <strong>đầu tiên lớn hơn hoặc bằng</strong> token của row (token của node là <strong>đầu cuối bao gồm</strong> của khoảng).</li>
+<li><strong>Wrapping range</strong> (khoảng quấn vòng): token <strong>lớn hơn token node lớn nhất</strong>. Row ở đây về node có token <strong>nhỏ nhất</strong>.</li>
+</ul>
+<p>Cách làm bài: <strong>xếp mọi token từ nhỏ đến lớn</strong>, tìm chỗ row rơi vào, đi sang phải.</p>
+<pre><code>token map: n1={5,8}  n2={11,15}  n3={-2,12}  n4={-5,20}
+
+xếp:  -5   -2    5    8   11   12   15   20
+      n4   n3   n1   n1   n2   n3   n2   n4
+</code></pre>
+<ul>
+<li>Row token <code>-1</code>: gặp <code>5</code> đầu tiên, về <strong>n1</strong>.</li>
+<li>Row token <code>25</code>: quá <code>20</code>, quấn về <code>-5</code>, về <strong>n4</strong>.</li>
+</ul>
+<p><strong>Thêm node mới:</strong> chỉ node đang giữ khoảng đó (token <strong>kế bên phải</strong>) phải nhường dữ liệu. Ví dụ n5 vào với token <code>9</code> và <code>-4</code>: <code>9</code> lấy của <code>11</code> (<strong>n2</strong>), <code>-4</code> lấy của <code>-2</code> (<strong>n3</strong>). Đáp án <strong>n2 và n3</strong>.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Xếp số, đi phải, hết thì quay đầu. Node mới ăn của hàng xóm bên phải.</strong></p>
+<h3 id="57-vnode">5.7 Vnode</h3>
+<p><strong>Vnode</strong> (virtual node, node ảo): mỗi máy giữ <strong>nhiều token</strong>.</p>
+<ul>
+<li>Node mới lấy việc từ <strong>nhiều</strong> node cũ, nên cân bằng hơn và gánh chuyển dữ liệu được chia đều.</li>
+<li><strong>Heterogeneity</strong> (máy mạnh yếu khác nhau): máy mạnh cho <strong>nhiều vnode</strong> hơn.</li>
+<li>Bản Cassandra mới chọn token để chẻ khoảng lớn, nên thêm nhiều node cùng lúc có thể <strong>đụng token</strong>. Cách xử lý: thêm <strong>từng node một</strong> (sau các seed node ban đầu).</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Nhiều chân thì chia việc đều.</strong></p>
+<h3 id="58-token-map-gossip-coordinator">5.8 Token map, gossip, coordinator</h3>
+<ul>
+<li><strong>Token map:</strong> token nào thuộc node nào. <strong>Mọi node đều giữ một bản</strong>, nên không có single point of failure (một điểm chết là sập).</li>
+<li>Dung lượng tỉ lệ theo <strong>số node (vnode)</strong>, không theo số row.</li>
+<li><strong>Gossip</strong> (tán chuyện): khoảng <strong>mỗi giây</strong>, một node chọn <strong>ngẫu nhiên</strong> một node khác để trao đổi tin mới. Chỉ cần báo cho vài node, <strong>cuối cùng</strong> mọi node đều biết, kể cả node vừa khởi động lại.</li>
+<li><strong>Coordinator</strong> (node điều phối): client nối vào <strong>node nào cũng được</strong>.</li>
+</ul>
+<p class="trap"><strong>Bẫy:</strong> gossip chia sẻ token thuộc <strong>node</strong> nào, <strong>không</strong> phải token thuộc <strong>row</strong> nào. Không có coordinator cố định để gossip tới.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Tám với hàng xóm ngẫu nhiên, một đồn mười.</strong></p>
+<h3 id="59-replication-tren-ring">5.9 Replication trên ring</h3>
+<p>Đi vòng từ token của row, nhặt node cho tới khi đủ <strong>RF</strong> node. <strong>Bỏ qua</strong> vnode cùng <strong>failure domain</strong> (vùng lỗi chung) với node đã chọn, vì máy chết thì mọi vnode của nó chết theo.</p>
+<p>Ví dụ trên: RF = 3, row token <code>-1</code>: <code>5</code> (n1), <code>8</code> (n1, <strong>bỏ</strong>), <code>11</code> (n2), <code>12</code> (n3). Kết quả <strong>n1, n2, n3</strong>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Cách xử</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SimpleStrategy</strong></td>
+<td>mọi node như nhau, chỉ bỏ vnode <strong>cùng máy</strong>, không xét rack hay data center. <strong>Môn này dùng cái này</strong></td>
+</tr>
+<tr>
+<td><strong>NetworkTopologyStrategy</strong></td>
+<td>xét cả <strong>rack</strong> và <strong>data center</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Strategy là <strong>pluggable</strong> (thay được bằng policy khác).</li>
+<li><strong>Correlated failure</strong> (lỗi dây chuyền): switch đầu rack hỏng, nguồn điện rack hỏng.</li>
+</ul>
+<p>Câu "tự viết policy": muốn sống sót khi <strong>X</strong> hỏng thì bỏ qua vnode <strong>dùng chung X</strong> với replica đã chọn, <strong>không bỏ rộng hơn</strong>. Chống hỏng disk thì bỏ cùng disk. Một nguồn điện nuôi hai rack thì bỏ mọi rack chung nguồn.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Sợ hỏng cái gì thì đừng để hai bản chung cái đó.</strong></p>
+<h3 id="510-quorum-rf-w-r-hay-thi-nhat">5.10 Quorum: RF, W, R (hay thi nhất)</h3>
+<ul>
+<li><strong>RF:</strong> số bản sao.</li>
+<li><strong>W:</strong> số replica phải xác nhận thì mới ACK cho client. Coordinator vẫn <strong>gửi ghi tới cả RF</strong> replica.</li>
+<li><strong>R:</strong> số replica phải trả lời khi đọc. HDFS đọc 1 replica là đủ, Cassandra đọc 1 thì có thể dính bản cũ.</li>
+<li><strong>Quorum</strong> (số phiếu tối thiểu): <code>W + R &gt; RF</code> thì nhóm ghi và nhóm đọc <strong>chắc chắn trùng nhau</strong>. Ghi đã ACK thì đọc sẽ thấy. (Có ngoại lệ liên quan hinted handoff, môn này không dạy.)</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Cấu hình với RF=3</th>
+<th>Được</th>
+<th>Mất</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W=3, R=1</td>
+<td>đọc nhanh, dễ thành công</td>
+<td>một node chết là <strong>ghi thất bại</strong></td>
+</tr>
+<tr>
+<td>W=1, R=3</td>
+<td>ghi nhanh, dễ thành công</td>
+<td>một node chết là <strong>đọc thất bại</strong>, node giữ bản duy nhất hỏng thì mất dữ liệu</td>
+</tr>
+<tr>
+<td>W=2, R=2</td>
+<td>cân bằng</td>
+<td></td>
+</tr>
+<tr>
+<td>W=1, R=1</td>
+<td>nhanh, luôn sẵn</td>
+<td>dễ đọc phải dữ liệu sai</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ba dạng câu tính:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Đề cho</th>
+<th>Tính</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RF, W, hỏi R nhỏ nhất</td>
+<td><code>R = RF − W + 1</code></td>
+<td>RF=9, W=4 thì R=<strong>6</strong></td>
+</tr>
+<tr>
+<td>RF, R, hỏi W nhỏ nhất</td>
+<td><code>W = RF − R + 1</code></td>
+<td>RF=10, R=4 thì W=<strong>7</strong></td>
+</tr>
+<tr>
+<td>R, W, hỏi RF</td>
+<td><code>RF &lt; R + W</code></td>
+<td>R=5, W=2 thì RF &lt; <strong>7</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>R + W phải lớn hơn RF, bằng chưa đủ.</strong> Tăng W để <strong>bền</strong>, giảm W để <strong>dễ ghi</strong>, giảm R để <strong>dễ đọc</strong>.</p>
+<h3 id="511-ack">5.11 ACK</h3>
+<p><strong>ACK</strong> (acknowledgement, báo nhận) nghĩa là dữ liệu <strong>đã committed</strong> (an toàn theo định nghĩa của hệ thống).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Tình huống</th>
+<th>Số replica có bản mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RF=3, W=3, <strong>có</strong> ACK</td>
+<td>đúng <strong>3</strong></td>
+</tr>
+<tr>
+<td>RF=3, W=2, <strong>có</strong> ACK</td>
+<td><strong>2 đến 3</strong></td>
+</tr>
+<tr>
+<td>RF=3, W=2, <strong>không</strong> ACK</td>
+<td><strong>0 đến 3</strong></td>
+</tr>
+<tr>
+<td>RF=4, W=1, <strong>không</strong> ACK</td>
+<td><strong>0 đến 4</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p class="trap"><strong>Bẫy:</strong> không có ACK <strong>không</strong> có nghĩa là ghi thất bại. Có thể ghi xong rồi nhưng tin báo về bị mất.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Có ACK thì ít nhất W. Không ACK thì từ 0 đến RF.</strong></p>
+<h3 id="512-checksum-khi-oc">5.12 Checksum khi đọc</h3>
+<p>Đọc đầy đủ dữ liệu từ <strong>1</strong> replica, <strong>R − 1</strong> replica còn lại chỉ gửi <strong>checksum</strong> (mã kiểm tra, ví dụ md5). Khớp thì xong, đỡ tốn băng thông.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Một người đưa bài, mấy người kia đọc điểm tổng để dò.</strong></p>
+<h3 id="513-conflict-resolution-giai-quyet-xung-ot">5.13 Conflict resolution (giải quyết xung đột)</h3>
+<ul>
+<li><strong>Eventually consistent</strong> (nhất quán sau cùng): cho phép các bản lệch nhau tạm thời, sửa sau.</li>
+<li>Hai cách xử: trả hết các bản cho client tự xử, hoặc <strong>tự gộp</strong> rồi ghi lại. Dynamo hỗ trợ cả hai, <strong>Cassandra tự gộp</strong>.</li>
+<li><strong>Mọi cell đều có timestamp</strong> (đồng hồ các node không khớp tuyệt đối nên chỉ gần đúng). Chính sách <strong>LWW</strong> (last writer wins) áp dụng <strong>theo từng cell</strong>.</li>
+<li>Replica lệch nhau thì coordinator <strong>không báo lỗi</strong>, vẫn trả <strong>một</strong> kết quả.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Mỗi ô tự đeo đồng hồ.</strong></p>
+<h3 id="514-luu-tren-disk-lsm">5.14 Lưu trên disk: LSM</h3>
+<p>Cùng ý với HBase ở mục 1.14.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Ở đâu</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Commit log</strong></td>
+<td>disk</td>
+<td>để <strong>phục hồi</strong> khi sập, bình thường <strong>không đọc</strong></td>
+</tr>
+<tr>
+<td><strong>Memtable</strong></td>
+<td>RAM</td>
+<td>bản mới nhất, <strong>tìm ở đây trước</strong></td>
+</tr>
+<tr>
+<td><strong>SSTable</strong></td>
+<td>disk</td>
+<td>file đã sắp xếp, <strong>không sửa</strong>, gộp bằng <strong>compaction</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Xóa thì ghi <strong>tombstone</strong> (bia mộ).</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Đọc: RAM trước, file sau, log để dành lúc sập.</strong></p>
+<h2 id="phan-6-kafka">PHẦN 6: Kafka</h2>
+<p>Đề final khoảng 16%. Hay hỏi nhất: cùng partition không, thứ tự, consumer group, committed chưa, semantics, idempotent.</p>
+<h3 id="61-ong-bo-va-bat-ong-bo">6.1 Đồng bộ và bất đồng bộ</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Synchronous</strong> (đồng bộ)</th>
+<th><strong>Asynchronous</strong> (bất đồng bộ)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hai bên</td>
+<td>phải có mặt cùng lúc</td>
+<td>gửi trước, nhận sau</td>
+</tr>
+<tr>
+<td>Ví dụ đời thường</td>
+<td>gọi điện</td>
+<td>email, nhắn tin</td>
+</tr>
+<tr>
+<td>Trong môn</td>
+<td><strong>gRPC</strong> (RPC, dùng protobuf)</td>
+<td><strong>Kafka</strong> (streaming, bytes tùy ý)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>RPC</strong> (Remote Procedure Call): gọi hàm chạy ở máy khác như hàm thường.</li>
+<li><strong>Serialization</strong> (tuần tự hóa): biến object thành bytes. Ngược lại là deserialization.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>gRPC gọi điện, Kafka nhắn tin.</strong></p>
+<h3 id="62-vi-sao-can-kafka-etl">6.2 Vì sao cần Kafka: ETL</h3>
+<p><strong>ETL</strong> (Extract, Transform, Load): lấy dữ liệu, biến đổi, nạp sang nơi khác. Thường là từ <strong>OLTP</strong> (lưu theo dòng) sang <strong>data warehouse</strong> (OLAP, lưu theo cột) hoặc <strong>data lake</strong> (parquet trên HDFS).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Chạy ETL theo lịch bằng <strong>cron</strong></th>
+<th>Dùng <strong>Kafka</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dữ liệu cũ (<strong>data freshness</strong>)</td>
+<td>gần thời gian thực</td>
+</tr>
+<tr>
+<td>X nguồn, Y đích phải viết nhiều chương trình nối từng cặp</td>
+<td>mỗi nguồn viết 1 producer, mỗi đích viết 1 consumer</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>cron:</strong> chương trình chạy lệnh theo giờ định sẵn.</li>
+<li><strong>Unified log</strong> (nhật ký chung): mọi thay đổi đổ vào một chỗ, ai cần thì đọc.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Tươi hơn và bớt dây nối.</strong></p>
+<h3 id="63-topic-producer-broker-consumer">6.3 Topic, producer, broker, consumer</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Là gì</th>
+<th>Bạn có viết code không</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Producer</strong> (bên gửi)</td>
+<td>publish message vào topic</td>
+<td>có</td>
+</tr>
+<tr>
+<td><strong>Broker</strong> (máy chủ Kafka)</td>
+<td><strong>giữ dữ liệu topic</strong></td>
+<td><strong>không</strong></td>
+</tr>
+<tr>
+<td><strong>Consumer</strong> (bên nhận)</td>
+<td>subscribe topic và đọc</td>
+<td>có</td>
+</tr>
+<tr>
+<td><strong>Topic</strong> (chủ đề)</td>
+<td>luồng message cùng loại</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Đọc xong message <strong>không bị xóa</strong>, consumer khác vẫn đọc được.</li>
+<li>Producer offline thì consumer vẫn đọc được message đã lưu. Consumer offline thì producer vẫn gửi được, quay lại đọc sau.</li>
+<li>Producer chỉ <strong>thêm vào cuối</strong>, không sửa, không xóa message.</li>
+</ul>
+<pre><code class="language-python">admin = KafkaAdminClient(bootstrap_servers=[&quot;localhost:9092&quot;])
+admin.create_topics([NewTopic(&quot;even_nums&quot;, num_partitions=1, replication_factor=1)])
+
+producer = KafkaProducer(bootstrap_servers=[&quot;localhost:9092&quot;])
+future = producer.send(&quot;even_nums&quot;, str(-2).encode(&quot;utf-8&quot;))
+future.get()   # chờ ACK, trả về topic, partition, offset
+</code></pre>
+<p><strong>Message</strong> gồm <strong>value</strong> (bắt buộc, bytes), <strong>key</strong> (tùy chọn, bytes). Dict thì <code>bytes(json.dumps(d), "utf-8")</code>, protobuf thì <code>msg.SerializeToString()</code>.</p>
+<p class="tip"><strong>Mẹo:</strong> gửi cần <strong>topic, value</strong>, key là <strong>tùy chọn</strong>. Mọi thứ phải thành <strong>bytes</strong>.</p>
+<h3 id="64-partition-chac-chan-thi">6.4 Partition (chắc chắn thi)</h3>
+<p>Topic chia thành <strong>partition</strong>, mỗi partition như <strong>một mảng message</strong>, nằm trên các broker. Message có số thứ tự gọi là <strong>offset</strong>.</p>
+<ul>
+<li>Thêm vào <strong>bên phải</strong>, xóa từ <strong>bên trái</strong> theo retention. Xóa <strong>không đổi offset</strong>.</li>
+<li><strong>Không có key:</strong> producer chia <strong>round robin</strong> (xoay vòng).</li>
+<li><strong>Có key:</strong> <code>hash(key) % partition_count</code>. <strong>Cùng key thì cùng partition</strong> (thay được bằng cách chia khác).</li>
+</ul>
+<p>Câu "message nào chắc chắn cùng partition": phải <strong>cùng topic VÀ cùng key</strong>. Value không liên quan. Không có cặp nào như vậy thì chọn <strong>"không đảm bảo được gì"</strong>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Thêm partition thì</th>
+<th>Đúng hay sai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chia được dung lượng và traffic ra nhiều broker</td>
+<td><strong>đúng</strong></td>
+</tr>
+<tr>
+<td>consumer group đông hơn chia nhau đọc được</td>
+<td><strong>đúng</strong></td>
+</tr>
+<tr>
+<td>dữ liệu đáng tin hơn, khó mất hơn</td>
+<td><strong>sai</strong> (đó là việc của replication)</td>
+</tr>
+<tr>
+<td>cho phép thêm producer chia việc ghi</td>
+<td><strong>sai</strong> (producer nào cũng ghi được mọi partition)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>Partition để to ra, replica để không mất.</strong></p>
+<h3 id="65-ordering-thu-tu">6.5 Ordering (thứ tự)</h3>
+<ul>
+<li>Kafka chỉ <strong>partially ordered</strong> (thứ tự một phần): đảm bảo <strong>trong một partition</strong>. Chỉ 1 partition thì mới thứ tự toàn phần.</li>
+<li><strong>Cùng topic và cùng key</strong> thì mọi consumer group đọc A trước B (giả sử số partition không đổi).</li>
+<li>Khác topic, khác key, hoặc không có key: <strong>không đảm bảo</strong>.</li>
+<li>Tạo đủ partition ngay từ đầu, đổi sau thì <code>hash % N</code> lệch hết.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Chung nhà chung key mới xếp hàng.</strong></p>
+<h3 id="66-consumer-offset-batch">6.6 Consumer, offset, batch</h3>
+<pre><code class="language-python">consumer = KafkaConsumer(bootstrap_servers=[&quot;localhost:9092&quot;], group_id=&quot;g1&quot;)
+consumer.subscribe([&quot;clicks&quot;])
+batch = consumer.poll(1000)          # chờ tối đa 1000 ms
+for topic_partition, messages in batch.items():
+    for msg in messages:
+        print(msg.value)
+</code></pre>
+<ul>
+<li><strong>poll</strong> trả về <strong>batch</strong>: message <strong>gom theo topic partition</strong>, bắt đầu từ offset đang đọc, có thể chỉ gồm một phần các partition.</li>
+<li>Vòng <code>poll</code> thường chạy mãi.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Làm gì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>subscribe(["t"])</code> hoặc <code>subscribe(pattern=r".*_nums$")</code></td>
+<td>Kafka <strong>tự</strong> chia partition</td>
+</tr>
+<tr>
+<td><code>assign([TopicPartition("t", 0)])</code></td>
+<td>bạn <strong>tự</strong> chọn partition</td>
+</tr>
+<tr>
+<td><code>assignment()</code></td>
+<td>đang giữ partition nào</td>
+</tr>
+<tr>
+<td><code>position(tp)</code></td>
+<td>offset sẽ đọc tiếp</td>
+</tr>
+<tr>
+<td><code>seek(tp, 6)</code></td>
+<td>nhảy tới offset 6 (đọc lại khi batch lỗi)</td>
+</tr>
+<tr>
+<td><code>seek_to_beginning()</code></td>
+<td>về đầu</td>
+</tr>
+<tr>
+<td><code>commit()</code></td>
+<td>lưu offset đã đọc</td>
+</tr>
+</tbody>
+</table></div>
+<p class="trap"><strong>Bẫy:</strong> trong demo, ngay sau <code>subscribe</code> thì <code>assignment()</code> vẫn <strong>rỗng</strong>. Phải <strong>poll</strong> mới được chia partition.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>subscribe là nhờ chia, assign là tự giành.</strong></p>
+<h3 id="67-consumer-group-chac-chan-thi">6.7 Consumer group (chắc chắn thi)</h3>
+<ul>
+<li><strong>Mỗi group nhận đủ mọi message.</strong> Offset lưu theo <strong>topic, partition, group</strong>.</li>
+<li><strong>Trong một group</strong>, mỗi partition chỉ giao cho <strong>một</strong> consumer.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Đề hỏi</th>
+<th>Cách trả lời</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9 group, mỗi group 5 consumer, một message được đọc mấy lần</td>
+<td><strong>9</strong> (đếm group, kệ số consumer)</td>
+</tr>
+<tr>
+<td>4 partition, g1 có 1 consumer</td>
+<td>consumer đó nhận cả <strong>4</strong></td>
+</tr>
+<tr>
+<td>broker theo kịp, consumer không kịp</td>
+<td><strong>thêm consumer vào group</strong></td>
+</tr>
+<tr>
+<td>nhiều ứng dụng cùng cần dữ liệu</td>
+<td>mỗi ứng dụng <strong>một group</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Kafka tránh giật partition giữa chừng một batch (sẽ bị <strong>xử lý hai lần</strong>). Thời điểm tốt để chia lại là <strong>lúc đang gọi poll</strong>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Khác group thì photo cho mỗi nhóm một bản. Cùng group thì chia nhau trang.</strong></p>
+<h3 id="68-segment-file-rollover-retention">6.8 Segment file, rollover, retention</h3>
+<ul>
+<li>Partition lưu thành nhiều <strong>segment file</strong>, ghi <strong>nối đuôi</strong> vào file <strong>active</strong> (đang ghi).</li>
+<li><strong>Rollover:</strong> chốt file đang ghi (không sửa nữa) và mở file mới.</li>
+<li><strong>Retention / deletion:</strong> xóa segment <strong>cũ nhất</strong> khi quá hạn. File <strong>active không bao giờ bị xóa</strong>.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Mặc định</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>log.roll.hours</code></td>
+<td>7 ngày</td>
+</tr>
+<tr>
+<td><code>log.segment.bytes</code></td>
+<td>1 GB</td>
+</tr>
+<tr>
+<td><code>log.retention.hours</code></td>
+<td>7 ngày</td>
+</tr>
+<tr>
+<td><code>log.retention.bytes</code></td>
+<td>tắt</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Rollover xảy ra khi <strong>quá to hoặc quá cũ</strong>, cái nào tới trước.</li>
+<li>Tuổi tính theo message <strong>mới nhất</strong> trong segment, nên còn sót message cũ hơn hạn. Không dùng để tuân thủ luật xóa dữ liệu được.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Rollover là sang trang, retention là xé trang cũ.</strong></p>
+<h3 id="69-replication-trong-kafka">6.9 Replication trong Kafka</h3>
+<ul>
+<li>Mỗi partition có <strong>1 leader</strong> và <strong>RF − 1 follower</strong>.</li>
+<li>Producer <strong>chỉ gửi tới leader</strong>. Follower <strong>tự fetch</strong> từ leader, giống consumer.</li>
+<li><strong>In-sync</strong> (theo kịp) và <strong>lagging</strong> (tụt lại). In-sync <strong>được phép trễ một chút</strong> (cấu hình được). Nghĩa thật là "đủ tư cách làm leader".</li>
+<li><strong>min.insync.replicas:</strong> số in-sync tối thiểu, <strong>tính cả leader</strong>, không vượt RF. Không đủ thì từ chối ghi (<code>NotEnoughReplicasException</code>), producer lùi lại, follower có cơ hội đuổi kịp.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Tăng min.insync.replicas</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Durability</strong> (độ bền)</td>
+<td>tăng</td>
+</tr>
+<tr>
+<td><strong>Write availability</strong> (dễ ghi)</td>
+<td>giảm</td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>Producer chỉ nói chuyện với sếp, follower tự chép bài.</strong></p>
+<h3 id="610-committed-chac-chan-thi">6.10 Committed (chắc chắn thi)</h3>
+<p><strong>Message committed khi đã nằm trên TẤT CẢ in-sync replica.</strong></p>
+<p>Cách làm: <strong>gạch bỏ follower lagging</strong>, rồi xem message có trong <strong>mọi</strong> replica còn lại không.</p>
+<pre><code>Leader:               A B C D E
+Follower 1 (lagging): A B
+Follower 2 (in-sync): A B C D
+</code></pre>
+<p>C committed (<strong>có</strong>), D committed (<strong>có</strong>), E <strong>chưa</strong>.</p>
+<ul>
+<li><code>min.insync.replicas</code> <strong>không</strong> phải số bản cần để committed.</li>
+<li>RF=4, min=2, đang có 3 in-sync, message mới có trên 2: <strong>chưa committed</strong>. Hai cách để thành committed: replica in-sync thứ ba <strong>fetch được</strong>, hoặc nó <strong>bị loại khỏi nhóm in-sync</strong>.</li>
+<li>Vì sao không ACK sớm khi đủ min: replica in-sync còn thiếu message có thể lên làm leader, và message "đã committed" biến mất.</li>
+<li>Committed được giữ an toàn nếu số broker hỏng cùng lúc <strong>nhỏ hơn</strong> <code>min.insync.replicas</code>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Đủ mặt in-sync mới tính, thằng tụt lại kệ nó.</strong></p>
+<h3 id="611-failover-chuyen-leader">6.11 Failover (chuyển leader)</h3>
+<ul>
+<li>Leader chết: partition <strong>tạm không dùng được</strong>. <strong>Controller broker</strong> (nhờ ZooKeeper hoặc KRaft) chọn một <strong>in-sync replica</strong> làm leader. Follower <strong>không bầu</strong>.</li>
+<li>In-sync nhưng thiếu vài message <strong>vẫn được chọn</strong>. Lagging thì <strong>không</strong>, dù chỉ thiếu 1.</li>
+<li>Leader mới quyết định mỗi offset chứa gì. Leader cũ sống lại <strong>không được trả ghế ngay</strong>, và message chưa committed của nó <strong>có thể mất</strong>.</li>
+<li>Không còn ai đủ tư cách: hoặc hệ thống <strong>ngưng luôn</strong>, hoặc <strong>unclean election</strong> (bầu ẩu) và <strong>mất dữ liệu đã committed</strong>.</li>
+<li>Cassandra không chia leader/follower để khỏi bị downtime kiểu này.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Chỉ đứa theo kịp mới được lên sếp.</strong></p>
+<h3 id="612-acks-va-hai-anomaly">6.12 acks và hai anomaly</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th><code>acks</code></th>
+<th>ACK khi nào</th>
+<th>Tốc độ, an toàn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>không chờ gì</td>
+<td>nhanh nhất, yếu nhất</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>leader đã ghi vào log của nó</td>
+<td>vừa</td>
+</tr>
+<tr>
+<td><code>"all"</code></td>
+<td>đã <strong>committed</strong></td>
+<td>chậm nhất, mạnh nhất</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Anomaly (bất thường)</th>
+<th>Hiện tượng</th>
+<th>Nguyên nhân</th>
+<th>Cách tránh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Write anomaly</strong></td>
+<td>được ACK mà không ai thấy message</td>
+<td>leader ACK rồi chết trước khi nhân bản</td>
+<td><code>acks="all"</code></td>
+</tr>
+<tr>
+<td><strong>Read anomaly</strong></td>
+<td>đọc được, đọc lại thì mất</td>
+<td>đọc dữ liệu chưa committed</td>
+<td>leader <strong>chỉ trả committed</strong> cho consumer, không cần cấu hình</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Consumer</strong> chỉ fetch được <strong>committed</strong>. <strong>Follower</strong> fetch được cả <strong>uncommitted</strong> (không thế thì chẳng bao giờ committed).</li>
+<li>Không nhận ACK: <strong>có thể</strong> đã ghi, <strong>có thể</strong> chưa. Thường thì retry.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Chỉ follower được xem bản nháp.</strong></p>
+<h3 id="613-semantics-am-bao-gui-may-lan">6.13 Semantics (đảm bảo gửi mấy lần)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Semantics</th>
+<th>Số lần</th>
+<th>Cấu hình</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>At-most-once</strong> (tối đa một lần)</td>
+<td>0 hoặc 1</td>
+<td><code>acks</code> 0 hoặc 1, <strong>không retry</strong></td>
+</tr>
+<tr>
+<td><strong>At-least-once</strong> (ít nhất một lần)</td>
+<td>1 trở lên</td>
+<td><code>acks="all"</code> <strong>và retry</strong></td>
+</tr>
+<tr>
+<td><strong>Exactly-once</strong> (đúng một lần)</td>
+<td>1</td>
+<td>at-least-once <strong>cộng khử trùng lặp</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Exactly-once phía producer: <code>acks="all"</code>, retry, <code>enable.idempotence=True</code> (broker khử bản trùng nhờ ID, tốn thêm). Slide nói <code>kafka-python</code> <strong>không hỗ trợ</strong>, phải tự làm bằng ID trong message.</li>
+<li>Ví dụ đề: đã gửi 100, 3, 4 mà tổng in ra <strong>207</strong>. Tức 100 bị cộng hai lần: <strong>at-least-once</strong>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Không retry thì có thể mất. Retry thì có thể trùng.</strong></p>
+<h3 id="614-idempotent-lam-lai-van-vay">6.14 Idempotent (làm lại vẫn vậy)</h3>
+<p><strong>Idempotent:</strong> làm nhiều lần cho kết quả <strong>giống làm một lần</strong>.</p>
+<p>Cách thử: chạy <strong>hai lần liên tiếp</strong> rồi so với một lần.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Có</th>
+<th>Không</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gán giá trị: <code>x = 123</code>, <code>data[d] = val</code></td>
+<td>cộng dồn: <code>y += 3</code></td>
+</tr>
+<tr>
+<td><code>abs(x)</code>, <code>min(n, m)</code></td>
+<td><code>x ** 2</code>, <code>1 / x</code></td>
+</tr>
+<tr>
+<td>đặt thermostat 62 độ, đóng cửa sổ</td>
+<td>giảm 2 độ, cho chó ăn, bật công tắc</td>
+</tr>
+</tbody>
+</table></div>
+<p>Biến cái không idempotent thành idempotent: gắn <strong>ID duy nhất</strong> cho mỗi thao tác, bên nhận <strong>nhớ ID đã làm</strong> và bỏ qua bản trùng.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>"Đặt thành" thì được, "thêm vào" thì không.</strong></p>
+<h3 id="615-offset-phia-consumer-hay-gai">6.15 Offset phía consumer (hay gài)</h3>
+<p class="trap"><strong>Bẫy:</strong> <strong>commit message</strong> (trên các replica) khác <strong>commit offset</strong> (consumer đánh dấu đã đọc tới đâu).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Code làm</th>
+<th>Sập giữa chừng thì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enable_auto_commit=True</code> (lưu offset theo giờ, ví dụ 5000 ms) rồi ghi kết quả ra file</td>
+<td>có thể <strong>đếm đôi</strong>, không sót</td>
+</tr>
+<tr>
+<td><code>commit()</code> <strong>trước</strong> khi xử lý batch</td>
+<td>có thể <strong>sót</strong>, không đếm đôi</td>
+</tr>
+<tr>
+<td>xử lý xong, ghi kết quả, rồi mới <code>commit()</code></td>
+<td>có thể <strong>đếm đôi</strong></td>
+</tr>
+<tr>
+<td>ghi <strong>kết quả và offset cùng một lần atomic</strong> (một file, hoặc một transaction), khởi động lại thì <code>seek</code></td>
+<td><strong>exactly once</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>Commit trước thì sót, commit sau thì trùng, ghi chung thì chuẩn.</strong></p>
+<h3 id="616-demo-kafka">6.16 Demo Kafka</h3>
+<ul>
+<li>Chạy một broker bằng Docker, chế độ <strong>KRaft</strong>, port <strong>9092</strong>, tắt tự tạo topic (<code>auto.create.topics.enable=false</code>).</li>
+<li><code>even_nums</code> có <strong>1</strong> partition, <code>odd_nums</code> có <strong>2</strong> partition. Hai thread producer gửi số chẵn và số lẻ mỗi giây.</li>
+<li>Đọc <code>odd_nums</code> thấy số nhảy giữa partition 0 và 1 vì <strong>không có key</strong>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> không key thì <strong>xoay vòng</strong>, đừng mong thứ tự.</p>
+<h2 id="phan-7-on-10-phut-truoc-gio-thi">PHẦN 7: Ôn 10 phút trước giờ thi</h2>
 <h3 id="con-so">Con số</h3>
 <div class="scroll"><table>
 <thead>
@@ -984,6 +1810,22 @@ dt = DecisionTreeRegressor(featuresCol=&quot;features&quot;, labelCol=&quot;y&qu
 <td>JVM object phình</td>
 <td>2 đến 5 lần</td>
 </tr>
+<tr>
+<td>Gossip</td>
+<td>khoảng 1 giây</td>
+</tr>
+<tr>
+<td>Kafka port</td>
+<td>9092</td>
+</tr>
+<tr>
+<td>Kafka rollover và retention</td>
+<td>7 ngày</td>
+</tr>
+<tr>
+<td>Kafka segment</td>
+<td>1 GB</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="viet-tat">Viết tắt</h3>
@@ -1012,6 +1854,34 @@ dt = DecisionTreeRegressor(featuresCol=&quot;features&quot;, labelCol=&quot;y&qu
 <td>Broadcast Hash Join</td>
 </tr>
 <tr>
+<td>CQL</td>
+<td>Cassandra Query Language</td>
+</tr>
+<tr>
+<td>RF, W, R</td>
+<td>Replication factor, số ack khi ghi, số replica khi đọc</td>
+</tr>
+<tr>
+<td>LWW</td>
+<td>Last Writer Wins</td>
+</tr>
+<tr>
+<td>LSM</td>
+<td>Log Structured Merge</td>
+</tr>
+<tr>
+<td>ETL</td>
+<td>Extract Transform Load</td>
+</tr>
+<tr>
+<td>RPC</td>
+<td>Remote Procedure Call</td>
+</tr>
+<tr>
+<td>OLTP, OLAP</td>
+<td>Online Transaction, Analytics Processing</td>
+</tr>
+<tr>
 <td>SMJ</td>
 <td>Shuffle Sort Merge Join</td>
 </tr>
@@ -1029,7 +1899,7 @@ dt = DecisionTreeRegressor(featuresCol=&quot;features&quot;, labelCol=&quot;y&qu
 </tr>
 </tbody>
 </table></div>
-<h3 id="12-cau-bay">12 câu bẫy</h3>
+<h3 id="24-cau-bay">24 câu bẫy</h3>
 <ol>
 <li>Dữ liệu có qua NameNode không? <strong>Không.</strong></li>
 <li>Ghi 4 MB, replication 5, client gửi bao nhiêu? <strong>4 MB.</strong></li>
@@ -1043,6 +1913,18 @@ dt = DecisionTreeRegressor(featuresCol=&quot;features&quot;, labelCol=&quot;y&qu
 <li>Seed có đảm bảo giống nhau mãi không? <strong>Không, phụ thuộc partition.</strong></li>
 <li>Đọc file local trên Standalone cluster? <strong>Lỗi, executor không thấy.</strong></li>
 <li>Bảng nhỏ join bảng khổng lồ dùng gì? <strong>BHJ.</strong></li>
+<li>Cassandra INSERT trùng primary key? <strong>Ghi đè.</strong></li>
+<li>Hàm hash của Cassandra áp cho gì? <strong>Chỉ dữ liệu (row).</strong></li>
+<li>Token map to theo gì? <strong>Số node.</strong></li>
+<li>LWW theo row hay cell? <strong>Cell.</strong></li>
+<li>W + R = RF có đủ không? <strong>Không.</strong></li>
+<li>Không có ACK là ghi hỏng? <strong>Chưa chắc.</strong></li>
+<li>Kafka cùng key khác topic có cùng partition không? <strong>Không đảm bảo.</strong></li>
+<li>3 group mỗi group 2 consumer đọc một message mấy lần? <strong>3.</strong></li>
+<li>Committed cần min.insync.replicas bản? <strong>Không, cần mọi in-sync.</strong></li>
+<li>Ai đọc được uncommitted? <strong>Chỉ follower.</strong></li>
+<li>Thêm partition có tăng độ bền không? <strong>Không.</strong></li>
+<li>Commit offset trước khi xử lý? <strong>Có thể sót.</strong></li>
 </ol>
 <h3 id="mot-cau-cho-moi-phan">Một câu cho mỗi phần</h3>
 <ul>
@@ -1050,6 +1932,8 @@ dt = DecisionTreeRegressor(featuresCol=&quot;features&quot;, labelCol=&quot;y&qu
 <li><strong>MapReduce:</strong> map gắn key, shuffle gom key, reduce gộp.</li>
 <li><strong>Spark:</strong> viết công thức trước, đến action mới nấu.</li>
 <li><strong>Hiệu năng:</strong> bớt shuffle, chọn đúng partition, cache cái dùng lại.</li>
+<li><strong>Cassandra:</strong> hash partition key, đi vòng đủ RF, R + W &gt; RF.</li>
+<li><strong>Kafka:</strong> cùng key cùng partition, đủ in-sync mới committed, ghi offset cùng kết quả mới chuẩn.</li>
 </ul></article>
 <a class="top" href="#top">Lên đầu</a>
 </main></body></html>
