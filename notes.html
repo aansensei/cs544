@@ -1,0 +1,1055 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f7f9"><meta name="description" content="Bài giảng CS544 về HDFS, MapReduce, Spark và MLlib kèm mẹo nhớ và câu bẫy."><title>CS544 · Bài giảng HDFS và Spark</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17212e;--muted:#687384;--line:#dbe0e6;--blue:#2459c4;--good:#197444;--bad:#ad2932}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:780px;margin:auto;padding:20px 16px calc(90px + env(safe-area-inset-bottom));overflow-wrap:break-word}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:22px;letter-spacing:-.5px;margin:0}
+a{color:var(--blue)}a:focus-visible,summary:focus-visible{outline:3px solid #6b9cf0;outline-offset:3px}
+.back,.top{display:inline-flex;align-items:center;min-height:44px;padding:5px 14px;border-radius:9px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.top{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+details,article{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 18px}
+details{margin-bottom:14px}summary{cursor:pointer;font-weight:700;min-height:30px}
+details ul{padding-left:18px;margin:8px 0}details>ul>li{margin-top:8px;font-weight:650}details ul ul{font-weight:400}
+h2{font-size:21px;margin:34px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--blue)}h2:first-child{margin-top:8px}
+h3{font-size:17px;margin:26px 0 8px;color:var(--blue)}h4{font-size:16px;margin:18px 0 6px}
+h2,h3,h4{scroll-margin-top:12px}
+.scroll{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;min-width:96px}th{background:#eef3ff}
+code{font:13px/1.55 Consolas,"Courier New",monospace;background:#eef0f4;border-radius:4px;padding:1px 4px}
+pre{background:#f7f8fb;border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}pre code{background:none;padding:0}
+blockquote{margin:12px 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.tip,.trap{border-radius:8px;padding:9px 13px;border-left:4px solid var(--good);background:#edf7f1}
+.trap{border-left-color:var(--bad);background:#fdf0f1}
+@media(max-width:540px){details,article{padding:12px}}
+@media print{.top,.back,details{display:none}body{background:#fff}article{border:0;padding:0}}
+</style></head><body><main id="top">
+<header><h1>Bài giảng HDFS và Spark</h1><a class="back" href="./">Về trang ôn</a></header>
+<details><summary>Mục lục</summary><ul><li><a href="#0-buc-tranh-tong">0. Bức tranh tổng</a></li><li><a href="#phan-1-hdfs">PHẦN 1: HDFS</a><ul><li><a href="#11-kien-truc">1.1 Kiến trúc</a></li><li><a href="#12-block-khoi">1.2 Block (khối)</a></li><li><a href="#13-anh-oi-hay-hoi">1.3 Đánh đổi (hay hỏi)</a></li><li><a href="#14-replication-across-racks-nhan-ban-qua-nhieu-rack">1.4 Replication across racks (nhân bản qua nhiều rack)</a></li><li><a href="#15-heartbeat-nhip-tim-va-phat-hien-loi">1.5 Heartbeat (nhịp tim) và phát hiện lỗi</a></li><li><a href="#16-oc-file">1.6 Đọc file</a></li><li><a href="#17-ghi-file-pipelined-writes-ghi-kieu-day-chuyen">1.7 Ghi file: pipelined writes (ghi kiểu dây chuyền)</a></li><li><a href="#18-tinh-io-gan-nhu-chac-chan-co">1.8 Tính I/O (gần như chắc chắn có)</a></li><li><a href="#19-data-locality-at-tinh-toan-canh-du-lieu">1.9 Data locality (đặt tính toán cạnh dữ liệu)</a></li><li><a href="#110-load-balance-can-bang-tai">1.10 Load balance (cân bằng tải)</a></li><li><a href="#111-erasure-coding-ma-hoa-chiu-loi">1.11 Erasure coding (mã hóa chịu lỗi)</a></li><li><a href="#112-lenh-hdfs">1.12 Lệnh HDFS</a></li><li><a href="#113-ba-cach-truy-cap-hdfs-va-cac-port">1.13 Ba cách truy cập HDFS và các port</a></li><li><a href="#114-hbase-chay-tren-hdfs">1.14 HBase (chạy trên HDFS)</a></li></ul></li><li><a href="#phan-2-mapreduce-cau-noi-sang-spark">PHẦN 2: MapReduce (cầu nối sang Spark)</a><ul><li><a href="#21-cach-hoat-ong">2.1 Cách hoạt động</a></li><li><a href="#22-sql-ung-voi-giai-oan-nao">2.2 SQL ứng với giai đoạn nào</a></li><li><a href="#23-iem-yeu-cua-mapreduce">2.3 Điểm yếu của MapReduce</a></li><li><a href="#24-data-warehouse-va-data-lake">2.4 Data warehouse và data lake</a></li></ul></li><li><a href="#phan-3-spark">PHẦN 3: Spark</a><ul><li><a href="#31-rdd">3.1 RDD</a></li><li><a href="#32-transformation-va-action-chac-chan-thi">3.2 Transformation và action (chắc chắn thi)</a></li><li><a href="#33-optimization-toi-uu">3.3 Optimization (tối ưu)</a></li><li><a href="#34-partition-va-task">3.4 Partition và task</a></li><li><a href="#35-narrow-va-wide-transformation">3.5 Narrow và wide transformation</a></li><li><a href="#36-caching-luu-em">3.6 Caching (lưu đệm)</a></li><li><a href="#37-ba-tang-api">3.7 Ba tầng API</a></li><li><a href="#38-deployment-trien-khai">3.8 Deployment (triển khai)</a></li><li><a href="#39-oc-va-ghi-du-lieu">3.9 Đọc và ghi dữ liệu</a></li><li><a href="#310-table-va-view-hive">3.10 Table và view (Hive)</a></li><li><a href="#311-distinct-group-window">3.11 DISTINCT, group, window</a></li><li><a href="#312-join">3.12 JOIN</a></li><li><a href="#313-hash-partitioning">3.13 Hash partitioning</a></li><li><a href="#314-ba-toi-uu-cho-group-by">3.14 Ba tối ưu cho GROUP BY</a></li><li><a href="#315-hai-thuat-toan-join-phan-tan-rat-hay-thi">3.15 Hai thuật toán JOIN phân tán (rất hay thi)</a></li></ul></li><li><a href="#phan-4-spark-mllib">PHẦN 4: Spark MLlib</a><ul><li><a href="#41-khai-niem-ml">4.1 Khái niệm ML</a></li><li><a href="#42-api-cua-spark-khac-scikit-learn">4.2 API của Spark (khác scikit-learn)</a></li><li><a href="#43-decision-tree-cay-quyet-inh">4.3 Decision tree (cây quyết định)</a></li><li><a href="#44-planet">4.4 PLANET</a></li></ul></li><li><a href="#phan-5-on-10-phut-truoc-gio-thi">PHẦN 5: Ôn 10 phút trước giờ thi</a><ul><li><a href="#con-so">Con số</a></li><li><a href="#viet-tat">Viết tắt</a></li><li><a href="#12-cau-bay">12 câu bẫy</a></li><li><a href="#mot-cau-cho-moi-phan">Một câu cho mỗi phần</a></li></ul></li></ul></details>
+<article><p>Nguồn: slide (Hadoop Ecosystem, MapReduce and Spark, Spark SQL, Spark Internals, MLlib, HBase), lecture 10/21 và 10/23, <code>demo hdfs.ipynb</code>, <code>demo spark.ipynb</code>, deck 07 và 08.</p>
+<p>Ký hiệu: <strong>Mẹo</strong> là câu để nhớ lúc thi. <strong>Bẫy</strong> là chỗ đề hay gài.</p>
+<h2 id="0-buc-tranh-tong">0. Bức tranh tổng</h2>
+<p>Google công bố 3 paper (bài báo), Hadoop làm bản open source (mã nguồn mở).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Việc</th>
+<th>Google</th>
+<th>Hadoop đời 1</th>
+<th>Hiện đại</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distributed file system (hệ thống file phân tán)</td>
+<td>GFS (2003)</td>
+<td>HDFS</td>
+<td>HDFS</td>
+</tr>
+<tr>
+<td>Distributed analytics (phân tích phân tán)</td>
+<td>MapReduce (2004)</td>
+<td>Hadoop MapReduce</td>
+<td>Spark</td>
+</tr>
+<tr>
+<td>Distributed database (cơ sở dữ liệu phân tán)</td>
+<td>BigTable (2006)</td>
+<td>HBase</td>
+<td>Cassandra (chịu ảnh hưởng Dynamo của Amazon)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> "File, Tính, Bảng": GFS/HDFS giữ file, MapReduce/Spark tính, BigTable/HBase làm bảng.</p>
+<p>Ý tưởng gốc của Google: dùng thật nhiều <strong>commodity hardware</strong> (phần cứng phổ thông, rẻ).</p>
+<ul>
+<li><strong>Scale up</strong> (nâng cấp một máy): thêm CPU, RAM, disk, RAID (redundant array of inexpensive disks).</li>
+<li><strong>Scale out</strong> (thêm nhiều máy): cách của Hadoop. Hàng nghìn máy thì máy hỏng là chuyện xảy ra liên tục.</li>
+<li><strong>Partitioning</strong> (chia nhỏ dữ liệu): để scale.</li>
+<li><strong>Replication</strong> (nhân bản dữ liệu): để chịu lỗi.</li>
+<li>Hệ thống này ưu tiên <strong>scalability</strong> (mở rộng), <strong>elasticity</strong> (co giãn), <strong>fault tolerance</strong> (chịu lỗi), <strong>availability</strong> (luôn sẵn sàng), và chấp nhận hy sinh bớt <strong>JOIN</strong> và <strong>ACID</strong> (atomicity, consistency, isolation, durability).</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> Partition để <strong>chứa được</strong>, replicate để <strong>không mất</strong>.</p>
+<p class="trap"><strong>Bẫy:</strong> JOIN là thứ dễ "vỡ" khi chia bảng ra nhiều DB, vì hai dòng cần ghép có thể nằm trên hai máy.</p>
+<h2 id="phan-1-hdfs">PHẦN 1: HDFS</h2>
+<p>HDFS = Hadoop Distributed File System (hệ thống file phân tán của Hadoop). Là bản tương tự <strong>GFS (Google File System)</strong>.</p>
+<h3 id="11-kien-truc">1.1 Kiến trúc</h3>
+<p>Kiến trúc <strong>boss/worker</strong> (chủ và thợ):</p>
+<ul>
+<li><strong>NameNode</strong> (node giữ danh mục): boss. Giữ <strong>block map</strong> (bản đồ block): file gồm block nào, block đang ở DataNode nào. Giữ trong memory.</li>
+<li><strong>DataNode</strong> (node giữ dữ liệu): worker. Lưu block thật, dưới dạng <strong>file thường trên local file system</strong> (hệ thống file cục bộ, ví dụ ext4).</li>
+<li><strong>Client</strong> (chương trình gọi): hỏi NameNode địa chỉ, rồi nói chuyện trực tiếp với DataNode.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> NameNode là <strong>thủ kho cầm sổ</strong>, DataNode là <strong>kho chứa hàng</strong>. Hàng không bao giờ đi qua tay thủ kho.</p>
+<p class="trap"><strong>Bẫy:</strong> Dữ liệu file <strong>không</strong> chảy qua NameNode. Nếu có thì một NameNode duy nhất sẽ thành <strong>bottleneck</strong> (nút cổ chai).</p>
+<h3 id="12-block-khoi">1.2 Block (khối)</h3>
+<ul>
+<li>File lớn bị cắt thành nhiều <strong>block</strong> và rải ra nhiều DataNode. Đó là partitioning.</li>
+<li><strong>Block size</strong> (kích thước khối) là mức tối đa, đặt <strong>theo từng file</strong>.</li>
+<li><strong>Replication factor</strong> (số bản sao) cũng đặt <strong>theo từng file</strong>.</li>
+<li>Mặc định thấy trong demo: block size <code>134217728</code> byte = <strong>128 MB</strong>, replication = <strong>3</strong>.</li>
+<li>Block cuối nhỏ hơn thì <strong>không tốn thêm chỗ</strong>. Block 32 MB, file 40 MB: một block 32 MB và một block <strong>8 MB</strong>. File 3 MB với block 64 MB chiếm 3 MB.</li>
+</ul>
+<p><strong>Logical block</strong> (khối logic) là một đoạn của file. <strong>Physical block</strong> (khối vật lý) là một bản sao nằm trên một DataNode.</p>
+<blockquote>
+<p>1 logical block × replication 3 = 3 physical block.</p>
+</blockquote>
+<p class="tip"><strong>Mẹo:</strong> Logical đếm <strong>nội dung</strong>, physical đếm <strong>bản photo</strong>.</p>
+<p class="trap"><strong>Bẫy:</strong> "File 3 MB, block 64 MB, tốn bao nhiêu?" Đáp án 3 MB (chưa tính replication), không phải 64 MB.</p>
+<h3 id="13-anh-oi-hay-hoi">1.3 Đánh đổi (hay hỏi)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Chọn</th>
+<th>Được gì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Replication <strong>cao</strong></td>
+<td>Chịu lỗi tốt hơn, <strong>read bandwidth</strong> (băng thông đọc) cao hơn vì nhiều máy cùng phục vụ</td>
+</tr>
+<tr>
+<td>Replication <strong>thấp</strong></td>
+<td>Ghi nhanh hơn, tốn ít chỗ</td>
+</tr>
+<tr>
+<td>Block <strong>lớn</strong></td>
+<td>NameNode tốn ít memory cho block map, ít lần tra bản đồ, <strong>sequential I/O</strong> (đọc ghi liền mạch) nhiều hơn</td>
+</tr>
+<tr>
+<td>Block <strong>nhỏ</strong></td>
+<td>File chia thành nhiều phần hơn nên chia việc song song và cân bằng tải tốt hơn</td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> Replication lo <strong>an toàn và đọc</strong>. Block size lo <strong>gánh nặng của NameNode</strong>.</p>
+<p>Câu slide: F1 replication 3, F2 replication 2, file nào an toàn hơn? <strong>F1</strong>.</p>
+<h3 id="14-replication-across-racks-nhan-ban-qua-nhieu-rack">1.4 Replication across racks (nhân bản qua nhiều rack)</h3>
+<ul>
+<li><strong>Rack</strong> (tủ máy) có chung switch và nguồn. Cả rack có thể chết cùng lúc.</li>
+<li>Nếu mọi bản sao của một block nằm chung rack, rack đó hỏng là <strong>mất block</strong>.</li>
+<li>HDFS cố <strong>rải bản sao qua nhiều rack</strong>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> "Không bỏ hết trứng vào một tủ."</p>
+<h3 id="15-heartbeat-nhip-tim-va-phat-hien-loi">1.5 Heartbeat (nhịp tim) và phát hiện lỗi</h3>
+<p>DataNode gửi <strong>heartbeat message</strong> cho NameNode mỗi <strong>T giây</strong> (ví dụ 3 giây).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Trạng thái</th>
+<th>Khi nào</th>
+<th>Hệ quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>live</strong> (đang sống)</td>
+<td>gửi đều</td>
+<td>bình thường</td>
+</tr>
+<tr>
+<td><strong>stale</strong> (nghi ngờ)</td>
+<td>im lặng quá <strong>M giây</strong></td>
+<td>không giao ghi mới cho nó</td>
+</tr>
+<tr>
+<td><strong>dead</strong> (đã chết)</td>
+<td>im lặng quá <strong>N giây</strong> (N &gt; M)</td>
+<td>block bị <strong>under-replicated</strong> (thiếu bản sao), phải <strong>re-replicate</strong> (chép lại)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Node tưởng đã mất mà quay lại thì block có thể <strong>over-replicated</strong> (thừa bản sao), bản thừa bị xóa.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Stale thì ngưng ghi, dead thì chép bù, sống lại thì xóa dư.</strong></p>
+<p class="trap"><strong>Bẫy:</strong> Chiều của heartbeat là <strong>DataNode gửi cho NameNode</strong>, không phải ngược lại.</p>
+<h3 id="16-oc-file">1.6 Đọc file</h3>
+<ol>
+<li>Client nói với NameNode: tôi muốn đọc file này (ở offset này).</li>
+<li>NameNode trả <strong>block locations</strong> (vị trí các block).</li>
+<li>Client lấy dữ liệu <strong>trực tiếp</strong> từ DataNode, chỉ cần <strong>một</strong> bản sao.</li>
+</ol>
+<p class="tip"><strong>Mẹo:</strong> Hỏi sổ trước, vào kho sau.</p>
+<h3 id="17-ghi-file-pipelined-writes-ghi-kieu-day-chuyen">1.7 Ghi file: pipelined writes (ghi kiểu dây chuyền)</h3>
+<ul>
+<li>Client gửi dữ liệu cho <strong>DN1</strong>, DN1 chuyển cho <strong>DN2</strong>, DN2 chuyển cho <strong>DN3</strong>.</li>
+<li>Client <strong>không</strong> gửi 3 lần. Nhờ vậy băng thông mạng của client (có thể là laptop yếu) không thành nút cổ chai.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> Truyền tay như <strong>xếp gạch</strong>: mỗi người chỉ đưa cho người kế bên.</p>
+<h3 id="18-tinh-io-gan-nhu-chac-chan-co">1.8 Tính I/O (gần như chắc chắn có)</h3>
+<p>Gọi D là lượng dữ liệu, R là replication.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Hỏi</th>
+<th>Công thức</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ghi: tổng ghi xuống disk</td>
+<td>D × R</td>
+<td>ghi 4 MB, 2x: <strong>8 MB</strong>. Ghi 1 MB, 3x: <strong>3 MB</strong></td>
+</tr>
+<tr>
+<td>Đọc: tổng đọc từ disk</td>
+<td>D</td>
+<td>đọc 2 MB, 3x: <strong>2 MB</strong></td>
+</tr>
+<tr>
+<td>Ghi: <strong>client</strong> gửi qua mạng</td>
+<td>D</td>
+<td>ghi 4 MB, 5x: client gửi <strong>4 MB</strong></td>
+</tr>
+<tr>
+<td>Dung lượng chiếm trên cluster</td>
+<td>D × R</td>
+<td>file 15.5 K, 3x: 46.5 K</td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>Ghi thì nhân, đọc thì không. Client chỉ gửi một lần.</strong></p>
+<p class="trap"><strong>Bẫy:</strong> Đọc kỹ đề hỏi "client gửi bao nhiêu" hay "tổng ghi xuống disk". Ghi 4 MB 5x: client 4 MB, disk 20 MB.</p>
+<h3 id="19-data-locality-at-tinh-toan-canh-du-lieu">1.9 Data locality (đặt tính toán cạnh dữ liệu)</h3>
+<ul>
+<li>Chạy <strong>DataNode</strong> và chương trình tính trên <strong>cùng một máy</strong>. Đọc thì tốn disk, <strong>không tốn network</strong>.</li>
+<li>NameNode có API cho biết block nằm đâu, nên MapReduce đặt <strong>mapper</strong> ngay trên máy có dữ liệu.</li>
+<li>Gọi là <strong>co-locate compute and storage</strong>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> "Dữ liệu nặng, code nhẹ: <strong>đem code đến dữ liệu</strong>."</p>
+<h3 id="110-load-balance-can-bang-tai">1.10 Load balance (cân bằng tải)</h3>
+<p>Hai thứ khác nhau: cân bằng <strong>I/O</strong> (lượt đọc ghi) và cân bằng <strong>storage</strong> (dung lượng). Cái này cân thì cái kia vẫn có thể lệch.</p>
+<ul>
+<li>I/O: đừng để các block "nóng" dồn hết lên một DataNode.</li>
+<li>Storage, cách 1: <strong>khi ghi mới</strong>, ưu tiên node còn trống (<strong>placement policy</strong>, ví dụ <code>AvailableSpaceBlockPlacementPolicy</code>). Rẻ, vì đằng nào cũng phải ghi.</li>
+<li>Storage, cách 2: chạy <strong>balancer</strong> (công cụ cân bằng) để dời dữ liệu sau này, chạy tay hoặc theo lịch. Tốn network.</li>
+</ul>
+<p>Giới hạn của placement:</p>
+<ul>
+<li>Không dồn mọi bản sao vào một rack dù rack đó đang rảnh.</li>
+<li>Không đổ toàn bộ ghi mới vào DataNode vừa thêm.</li>
+<li>Xóa một file lớn có thể làm lệch lại, placement không tự sửa.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Placement là phòng bệnh (rẻ), balancer là chữa bệnh (tốn mạng).</strong></p>
+<h3 id="111-erasure-coding-ma-hoa-chiu-loi">1.11 Erasure coding (mã hóa chịu lỗi)</h3>
+<p>Tiết kiệm chỗ hơn replication nhưng tốn I/O hơn, dùng cho <strong>cold data</strong> (dữ liệu ít đụng). <strong>CS544 không dạy sâu.</strong></p>
+<p class="tip"><strong>Mẹo:</strong> Cold data thì nén chỗ (erasure), hot data thì nhân bản (replication).</p>
+<h3 id="112-lenh-hdfs">1.12 Lệnh HDFS</h3>
+<pre><code>hdfs namenode -format                              # format NameNode
+hdfs namenode -fs hdfs://main:9000                 # chạy NameNode (deck ghi --fs)
+hdfs datanode -fs hdfs://main:9000                 # chạy DataNode, nối vào NameNode
+hdfs dfsadmin -fs hdfs://main:9000/ -report        # báo cáo cluster
+hdfs dfs -mkdir hdfs://main:9000/data
+hdfs dfs -ls hdfs://main:9000/data
+hdfs dfs -cp file.txt hdfs://main:9000/data/
+hdfs dfs -cat hdfs://main:9000/data/file.txt
+hdfs dfs -du -h hdfs://main:9000/data              # dung lượng
+hdfs dfs -D dfs.replication=1 -cp A B              # copy với 1 bản sao
+hdfs fsck hdfs://main:9000/data/file.txt           # kiểm tra sức khỏe block
+</code></pre>
+<ul>
+<li><code>dfsadmin</code> là lệnh <strong>quản trị</strong>, <code>dfs</code> là lệnh <strong>thao tác file</strong>, <code>fsck</code> là <strong>khám bệnh</strong>.</li>
+<li>Trước khi khởi động cluster mới chỉ <strong>NameNode</strong> cần format.</li>
+<li><code>-du -h</code> in <strong>hai số</strong>: logical và physical. <code>15.5 K  46.5 K</code> nghĩa là 3 bản sao.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <code>-D</code> đứng trước lệnh con, đọc là "<strong>D</strong>ặt cấu hình".</p>
+<p class="trap"><strong>Bẫy trong demo:</strong> cluster chỉ có <strong>1 DataNode</strong> mà file replication 3. <code>fsck</code> báo <strong>Under replicated</strong> (target 3, live 1, missing 2) nhưng status vẫn <strong>HEALTHY</strong>, vì dữ liệu chưa mất. <code>-du -h</code> vẫn hiện 46.5 K vì tính theo replication factor.</p>
+<h3 id="113-ba-cach-truy-cap-hdfs-va-cac-port">1.13 Ba cách truy cập HDFS và các port</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Dùng cho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>9000</strong></td>
+<td><strong>RPC</strong> (gọi hàm từ xa): client và DataNode nói với NameNode</td>
+</tr>
+<tr>
+<td><strong>9870</strong></td>
+<td><strong>REST / WebHDFS</strong> của NameNode (giao diện HTTP)</td>
+</tr>
+<tr>
+<td><strong>9864</strong></td>
+<td>HTTP của DataNode (nơi WebHDFS chuyển hướng đến)</td>
+</tr>
+<tr>
+<td><strong>9866</strong></td>
+<td>DataNode truyền dữ liệu block</td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>9000 nội bộ, 9870 cho web.</strong></p>
+<p><strong>WebHDFS</strong> (truy cập HDFS qua HTTP):</p>
+<pre><code>curl -i &quot;http://main:9870/webhdfs/v1/data?op=LISTSTATUS&quot;
+curl -i -L &quot;http://main:9870/webhdfs/v1/data/v2.txt?op=OPEN&amp;offset=100&amp;length=300&quot;
+</code></pre>
+<ul>
+<li><code>LISTSTATUS</code>: liệt kê. <code>OPEN</code>: đọc, có <code>offset</code> và <code>length</code>. <code>GETFILEBLOCKLOCATIONS</code>: block ở đâu.</li>
+<li><code>OPEN</code> trả <strong>307 Temporary Redirect</strong> (chuyển hướng) từ NameNode sang <strong>DataNode</strong> (port 9864). Đúng nguyên tắc dữ liệu không qua NameNode.</li>
+<li><code>-i</code> hiện header, <code>-L</code> đi theo redirect.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> NameNode không phát hàng, chỉ <strong>chỉ đường (307)</strong>.</p>
+<p><strong>PyArrow:</strong></p>
+<pre><code class="language-python">hdfs = pa.fs.HadoopFileSystem(&quot;main&quot;, 9000)
+with hdfs.open_input_file(&quot;/data/v2.txt&quot;) as f:
+    f.read_at(100, 300)        # đọc 100 byte, bắt đầu ở offset 300
+</code></pre>
+<ul>
+<li>Muốn đọc từng dòng thì bọc <code>io.TextIOWrapper(io.BufferedReader(f))</code>. File parquet thì <code>pq.read_table(f)</code>.</li>
+</ul>
+<p class="trap"><strong>Bẫy:</strong> <code>read_at(nbytes, offset)</code>: <strong>độ dài đứng trước, vị trí đứng sau</strong>.</p>
+<h3 id="114-hbase-chay-tren-hdfs">1.14 HBase (chạy trên HDFS)</h3>
+<p>HBase là database giống <strong>BigTable</strong>, lưu file trong HDFS.</p>
+<ul>
+<li><strong>Versioned sparse table</strong> (bảng thưa có phiên bản): ô trống không tốn chỗ, mỗi dòng có thể có cột rất khác nhau, mỗi ô giữ nhiều version (<code>table["2:y:v1"]</code>).</li>
+<li><strong>Region</strong> (vùng): một khoảng dòng liên tiếp. Mỗi region tại một thời điểm do <strong>đúng một RegionServer</strong> phục vụ. Một RegionServer phục vụ được nhiều region.</li>
+<li>Dòng <strong>không bao giờ bị cắt</strong> qua hai region. HBase chỉ có <strong>single-row transaction</strong> (giao dịch trong một dòng), nên nên dồn dữ liệu của một user vào một dòng, dù thành hàng triệu cột.</li>
+<li>RegionServer chết: dữ liệu vẫn an toàn trong HDFS (3 bản), region được <strong>giao lại</strong> cho RegionServer khỏe. Lý tưởng là RegionServer nằm cùng máy với DataNode giữ phần lớn dữ liệu của nó.</li>
+<li>Ghi: gom trong <strong>memory</strong>, đầy thì <strong>sort rồi flush</strong> (đổ xuống) thành file HDFS. Vì disk: <strong>sequential nhanh, random chậm</strong>.</li>
+<li>Đọc: phải kiểm tra <strong>nhiều file</strong>.</li>
+<li>Xóa: ghi <strong>tombstone</strong> (bia mộ), vì file đã chốt thì không sửa được.</li>
+<li><strong>Compaction</strong> (gộp file): nhiều file nhỏ thành ít file lớn để đọc nhanh hơn.</li>
+<li>Nhược điểm: không biết hết có những cột nào (chỉ biết <strong>column family</strong>), khó làm ngôn ngữ kiểu SQL.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> "<strong>Nhớ, xả, dựng bia, dồn</strong>": memory, flush, tombstone, compaction.</p>
+<h2 id="phan-2-mapreduce-cau-noi-sang-spark">PHẦN 2: MapReduce (cầu nối sang Spark)</h2>
+<h3 id="21-cach-hoat-ong">2.1 Cách hoạt động</h3>
+<p>Không viết query, mà viết <strong>hai hàm</strong>: <strong>map</strong> và <strong>reduce</strong>. Chạy theo thứ tự <strong>map → shuffle → reduce</strong>.</p>
+<ul>
+<li><code>map(key, value)</code>: gọi <strong>một lần cho mỗi dòng input</strong>, phát ra <strong>0 hoặc nhiều</strong> cặp key/value.</li>
+<li><strong>Shuffle</strong> (xáo trộn): gom các cặp <strong>cùng key</strong> về cùng chỗ và <strong>sắp xếp theo key</strong>.</li>
+<li><code>reduce(key, values)</code>: gọi <strong>một lần cho mỗi key duy nhất</strong>, nhận tất cả value của key đó.</li>
+</ul>
+<p>Điểm hay hỏi:</p>
+<ul>
+<li>Một <strong>reduce task</strong> có thể gọi <code>reduce</code> nhiều lần với nhiều key, và các key đến <strong>theo thứ tự đã sắp</strong>.</li>
+<li>Mọi dòng cùng key về <strong>cùng một reducer</strong>.</li>
+<li><strong>Số file output = số reducer</strong> (reduce task). Mỗi task ghi file riêng để khỏi phải lock (khóa) khi nhiều task ghi chung.</li>
+<li>Người dùng không quyết định hàm chạy ở máy nào, hệ thống tự xếp.</li>
+</ul>
+<p>Ví dụ trong lecture: 4 dòng, key là màu (2 red, 1 blue, 1 green), 2 reducer. Số lần gọi map = <strong>4</strong>, số lần gọi reduce = <strong>3</strong>, số file output = <strong>2</strong>.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Map đếm dòng, reduce đếm key, file đếm reducer.</strong></p>
+<h3 id="22-sql-ung-voi-giai-oan-nao">2.2 SQL ứng với giai đoạn nào</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Giai đoạn</th>
+<th>Làm được</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Map</td>
+<td>SELECT, WHERE, GROUP BY, JOIN</td>
+</tr>
+<tr>
+<td>Shuffle</td>
+<td>ORDER BY, GROUP BY, JOIN</td>
+</tr>
+<tr>
+<td>Reduce</td>
+<td>SELECT, AGGREGATE (hàm gộp), HAVING, JOIN</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>WHERE</strong> ở map: không thỏa thì không emit. <strong>HAVING</strong> ở reduce: lọc sau khi đã gộp.</li>
+<li><strong>JOIN</strong> (equi join, nối bằng điều kiện bằng nhau): map lấy cột nối làm key cho cả hai bảng, reduce ghép cặp.</li>
+<li>MapReduce <strong>linh hoạt hơn SQL</strong> (một dòng có thể vào nhiều group). Nhưng SQL đủ cho khoảng 99% nhu cầu, nên có <strong>HiveQL</strong>, ngôn ngữ giống SQL được <strong>compile</strong> (biên dịch) thành job MapReduce.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>JOIN có mặt ở cả ba giai đoạn.</strong> <strong>HAVING chỉ ở reduce, WHERE ở map.</strong></p>
+<h3 id="23-iem-yeu-cua-mapreduce">2.3 Điểm yếu của MapReduce</h3>
+<p>Việc phức tạp phải <strong>nối nhiều job</strong>, kết quả trung gian ghi xuống HDFS:</p>
+<ol>
+<li>Nhân 3 bản cho dữ liệu <strong>tính lại được</strong> là phí (đỡ hơn thì đặt replication = 1).</li>
+<li>Ghi xuống disk rồi đọc lên lại thì chậm.</li>
+<li>Mỗi job độc lập nên không <strong>optimize</strong> (tối ưu) được cả pipeline.</li>
+</ol>
+<p>Đây là lý do Spark nổi lên.</p>
+<p class="tip"><strong>Mẹo:</strong> Ba tội: <strong>sao thừa, ghi đĩa, mù toàn cục</strong>.</p>
+<h3 id="24-data-warehouse-va-data-lake">2.4 Data warehouse và data lake</h3>
+<ul>
+<li><strong>Data warehouse</strong> (kho dữ liệu): database, <strong>storage và compute gắn chặt</strong>. Hiệu quả nhưng bó buộc.</li>
+<li><strong>Data lake</strong> (hồ dữ liệu): <strong>storage tách khỏi compute</strong>, ví dụ HDFS (chứa mọi loại file) cộng Spark, MapReduce, PyTorch.</li>
+<li>Cả hai dùng cho <strong>OLAP</strong> (phân tích). <strong>ETL</strong> = extract, transform, load.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> Warehouse là <strong>nhà kho khép kín</strong>, lake là <strong>cái hồ ai múc cũng được</strong>.</p>
+<h2 id="phan-3-spark">PHẦN 3: Spark</h2>
+<h3 id="31-rdd">3.1 RDD</h3>
+<p><strong>RDD = Resilient Distributed Dataset</strong> (tập dữ liệu phân tán, phục hồi được). Công ty đứng sau Spark: <strong>Databricks</strong>.</p>
+<p>RDD <strong>không phải dữ liệu thật</strong>, mà là <strong>recipe</strong> (công thức) để tạo dữ liệu khi cần. Ba tính chất:</p>
+<ul>
+<li><strong>Data lineage</strong> (phả hệ dữ liệu): nhớ chuỗi phép biến đổi từ nguồn ra nó.</li>
+<li><strong>Lazy evaluation</strong> (tính trễ): chưa cần kết quả thì chưa làm gì.</li>
+<li><strong>Immutable</strong> (bất biến): không sửa được, chỉ tạo RDD mới (như string trong Python và Java).</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>LLI: Lineage, Lazy, Immutable.</strong> RDD là <strong>công thức nấu ăn</strong>, chưa phải món ăn.</p>
+<h3 id="32-transformation-va-action-chac-chan-thi">3.2 Transformation và action (chắc chắn thi)</h3>
+<p>Cả hai đều gọi là <strong>operation</strong> (phép toán).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Transformation</strong> (phép biến đổi)</th>
+<th><strong>Action</strong> (hành động)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trả về</td>
+<td>RDD / DataFrame mới</td>
+<td>kết quả thật: list, số, bảng, file</td>
+</tr>
+<tr>
+<td>Chạy ngay?</td>
+<td>không (lazy)</td>
+<td>có, kéo theo cả chuỗi phía trước</td>
+</tr>
+<tr>
+<td>Ví dụ</td>
+<td><code>parallelize</code>, <code>map</code>, <code>filter</code>, <code>sample</code>, <code>repartition</code>, <code>select</code>, <code>where</code>, <code>withColumn</code>, <code>limit</code>, <code>orderBy</code>, <code>join</code>, <code>load</code>, <code>read.text</code></td>
+<td><code>collect</code>, <code>take</code>, <code>count</code>, <code>mean</code>, <code>show</code>, <code>toPandas</code>, <code>write...save</code>, <code>saveAsTable</code></td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> Hỏi "<strong>cầm được kết quả trong tay chưa?</strong>" Rồi thì action. Còn là RDD/DataFrame thì transformation.</p>
+<p class="trap"><strong>Bẫy:</strong></p>
+<ul>
+<li><code>df.count()</code> là <strong>action</strong>. <code>df.groupby(...).count()</code> là <strong>transformation</strong> (còn là kết quả trung gian).</li>
+<li><code>limit(10)</code> là <strong>transformation</strong>, <code>take(10)</code> là <strong>action</strong>.</li>
+<li><code>collect()</code> và <code>toPandas()</code> kéo <strong>toàn bộ</strong> về một máy (driver), dễ <strong>out of memory</strong> (tràn bộ nhớ). Lọc nhỏ rồi thì an toàn.</li>
+</ul>
+<p>Ví dụ lecture:</p>
+<pre><code class="language-python">table = sc.parallelize([(&quot;A&quot;,1),(&quot;B&quot;,2),(&quot;A&quot;,3),(&quot;B&quot;,4)])
+double = table.map(mult2)        # transformation, tức thì
+doubleA = double.filter(onlyA)   # transformation, tức thì
+doubleA.collect()                # action: lúc này mới chạy hết, ra [(&quot;A&quot;,2),(&quot;A&quot;,6)]
+</code></pre>
+<p><strong>Lỗi hiện muộn:</strong> <code>rdd.map(lambda x: 1/x)</code> với x = 0 <strong>không báo lỗi gì</strong>. Đến <code>take</code>, <code>mean</code>, <code>collect</code> mới nổ chia cho 0, và dòng bị chỉ ra không phải dòng viết sai.</p>
+<p class="tip"><strong>Mẹo:</strong> Công thức dở chỉ lộ khi <strong>đem nấu</strong>.</p>
+<h3 id="33-optimization-toi-uu">3.3 Optimization (tối ưu)</h3>
+<ul>
+<li>Vì chỉ quan tâm kết quả cuối, Spark được phép <strong>đổi đường đi</strong>, ví dụ <strong>filter trước, map sau</strong> để tính ít dòng hơn.</li>
+<li>Với <strong>hàm Python tự viết</strong>, Spark <strong>khó tối ưu</strong> vì không đọc hiểu được hàm.</li>
+<li>Với phép toán định nghĩa rõ (Spark SQL, DataFrame), optimizer tối ưu tốt.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Lambda là hộp đen, SQL là hộp kính.</strong></p>
+<p>So với MapReduce, Spark hơn ở: (1) dữ liệu trung gian chuyền thẳng, không cần ghi HDFS, (2) lazy nên optimizer tìm được đường nhanh hơn.</p>
+<h3 id="34-partition-va-task">3.4 Partition và task</h3>
+<ul>
+<li><strong>Partition</strong> (phân vùng): đơn vị dữ liệu chảy qua pipeline. Không phải cả dataset, không phải từng dòng.</li>
+<li><strong>Task</strong> (tác vụ): <strong>1 partition chạy trên 1 CPU core</strong>. Cả partition được <strong>nạp vào memory</strong>.</li>
+<li>Spark chia việc: <strong>job → stage → task</strong>.</li>
+</ul>
+<blockquote>
+<p>Số task chạy <strong>cùng lúc</strong> tối đa = số CPU core. Tổng số task của một stage = số partition.</p>
+</blockquote>
+<ul>
+<li>20 core, 40 partition: chạy 2 đợt.</li>
+<li>20 core, 10 partition: <strong>phí 10 core</strong>.</li>
+<li>Thanh tiến độ <code>(1 + 3) / 4</code>: <strong>1 xong, 3 đang chạy, tổng 4</strong>.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Partition <strong>lớn</strong></th>
+<th>Partition <strong>nhỏ</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ít overhead (chi phí khởi động task)</td>
+<td>Nhiều overhead</td>
+</tr>
+<tr>
+<td>Có thể không đủ để dùng hết core</td>
+<td>Dùng được nhiều core</td>
+</tr>
+<tr>
+<td>Khó cân bằng tải</td>
+<td>Dễ cân bằng tải</td>
+</tr>
+<tr>
+<td>Tốn memory mỗi lúc</td>
+<td>Ít memory mỗi lúc</td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>Task = 1 miếng × 1 core.</strong> To quá thì nghẹn, nhỏ quá thì mất công bưng.</p>
+<p>Code:</p>
+<pre><code class="language-python">sc.parallelize(data, 2)           # chọn số partition
+rdd.getNumPartitions()
+rdd2 = rdd.repartition(10)        # đổi số partition, có thể đắt (đi qua mạng)
+df.rdd.getNumPartitions()         # với DataFrame phải qua .rdd
+</code></pre>
+<ul>
+<li><code>map</code>, <code>filter</code> giữ <strong>nguyên số partition</strong>. Lọc mạnh xong thì partition tí hon, nên <code>repartition</code> nhỏ lại.</li>
+<li><code>parallelize</code> 10 triệu số với 4 partition bị cảnh báo <strong>task of very large size</strong>, tăng lên 50 partition thì hết.</li>
+<li>File CSV 2.2 GB trong demo đọc ra <strong>17 partition</strong> (khớp với số block 128 MB).</li>
+</ul>
+<p class="trap"><strong>Bẫy sampling:</strong> <code>rdd.sample(True, 0.01, 544)</code> (có hoàn lại, 1%, seed 544). <strong>Seed chỉ cho kết quả giống nhau khi cách chia partition giống nhau.</strong> Thêm worker làm số partition đổi thì kết quả đổi. <code>df.randomSplit([0.75,0.25], seed=544)</code> cũng vậy.</p>
+<p class="tip"><strong>Mẹo:</strong> Seed khóa <strong>từng partition</strong>, không khóa cả bảng.</p>
+<h3 id="35-narrow-va-wide-transformation">3.5 Narrow và wide transformation</h3>
+<ul>
+<li><strong>Narrow</strong> (hẹp): mỗi partition cha được dùng bởi <strong>tối đa một</strong> partition con. Ví dụ <code>map</code>, <code>filter</code>.</li>
+<li><strong>Wide</strong> (rộng): còn lại. Partition con cần dữ liệu từ nhiều partition cha. Ví dụ <code>sortBy</code>, <code>groupBy</code>, join kiểu shuffle, <code>repartition</code>, <code>distinct</code>.</li>
+<li>Wide thường phải <strong>shuffle / exchange</strong> (xáo dữ liệu qua mạng), nên <strong>đắt</strong>.</li>
+<li>Trường hợp góc: hai RDD cha, mỗi cái đóng góp đúng một partition, vẫn tính là narrow.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Narrow: đứng yên tại chỗ. Wide: phải đi gặp nhau.</strong> Cái gì cần "gom cùng nhóm" hoặc "xếp thứ tự" là wide.</p>
+<h3 id="36-caching-luu-em">3.6 Caching (lưu đệm)</h3>
+<p>Lazy có mặt trái: dùng lại một RDD nhiều lần thì <strong>tính lại từ đầu mỗi lần</strong>.</p>
+<pre><code class="language-python">wi = all_weather.filter(...)
+wi.cache()        # chưa làm gì, chỉ đánh dấu
+...               # action đầu tiên: tính rồi mới lưu
+wi.unpersist()    # bỏ cache, giải phóng memory
+</code></pre>
+<ul>
+<li><code>cache()</code> <strong>lazy</strong>. Lần dùng đầu <strong>chậm hơn</strong> (tính cộng ghi cache), các lần sau nhanh.</li>
+<li>Không đủ chỗ: Spark cache được một phần, bỏ theo <strong>LRU</strong> (lâu không dùng thì bỏ trước), <strong>âm thầm</strong>, không báo.</li>
+</ul>
+<p>Số đo trong demo (rdd 50 partition, sample 1%):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Bản</th>
+<th>Lần 1</th>
+<th>Lần 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sample1</code> không cache</td>
+<td>1.5 s</td>
+<td>1.5 s</td>
+</tr>
+<tr>
+<td><code>sample2</code> <code>.cache()</code></td>
+<td>2.3 s</td>
+<td>nhanh hơn (khoảng 1 s)</td>
+</tr>
+<tr>
+<td><code>sample3</code> <code>.repartition(1).cache()</code></td>
+<td>2.1 s</td>
+<td><strong>0.235 s</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Bài học: cache <strong>và</strong> chọn số partition hợp với cỡ dữ liệu.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Lần đầu trả phí, lần sau hưởng.</strong></p>
+<h4 id="persist-levels-muc-luu">Persist levels (mức lưu)</h4>
+<p><code>df.cache()</code> là viết tắt của <code>df.persist(StorageLevel.MEMORY_ONLY)</code> (theo slide và deck, đi thi chọn đáp án này. Ngoài đời DataFrame mặc định là MEMORY_AND_DISK).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Lưu gì</th>
+<th>Đánh đổi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MEMORY_ONLY</code></td>
+<td><strong>JVM object</strong> trong RAM</td>
+<td>Tính trực tiếp, nhanh, nhưng phình <strong>2 đến 5 lần</strong></td>
+</tr>
+<tr>
+<td><code>MEMORY_ONLY_SER</code></td>
+<td><strong>serialized</strong> (đóng gói thành byte) trong RAM</td>
+<td>Gọn, nhưng mỗi lần dùng phải <strong>deserialize</strong> (mở gói)</td>
+</tr>
+<tr>
+<td><code>DISK_ONLY</code></td>
+<td>serialized trên disk</td>
+<td>Tốn ít chỗ, đọc chậm hơn RAM</td>
+</tr>
+<tr>
+<td><code>..._2</code></td>
+<td><strong>2 bản trên 2 worker</strong></td>
+<td>Tốn gấp đôi chỗ, được 2 lựa chọn chạy task, worker chết khỏi tính lại</td>
+</tr>
+</tbody>
+</table></div>
+<p>Vì sao Java object phình: object header khoảng <strong>16 byte</strong>, String thêm khoảng <strong>40 byte</strong> và 2 byte mỗi ký tự.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>SER = tiết kiệm RAM, tốn CPU. _2 = mua bảo hiểm bằng chỗ.</strong></p>
+<h4 id="cache-va-load-balance">Cache và load balance</h4>
+<p>Demo: cache bảng vào <strong>1 partition</strong> rồi <code>count()</code> 100 lần. Một executor tăng từ 218 lên 322 task, cái kia gần như đứng yên (231 lên 234). Dữ liệu cache ở đâu thì task dồn về đó. Dùng <code>_2</code> hoặc nhiều partition để chia việc.</p>
+<p class="tip"><strong>Mẹo:</strong> Cache một chỗ thì <strong>một người gánh</strong>.</p>
+<h3 id="37-ba-tang-api">3.7 Ba tầng API</h3>
+<pre><code>DataFrame API   (cao nhất)
+Spark SQL
+RDD             (thấp nhất, mọi thứ cuối cùng chạy ở đây)
+</code></pre>
+<ul>
+<li><strong>Spark SQL</strong> xây trên RDD, theo chuẩn <strong>ANSI SQL:2003</strong>, tự tối ưu được.</li>
+<li><strong>DataFrame</strong> xây trên Spark SQL nên cũng tối ưu được, <strong>immutable</strong>, mặc định không materialize (hiện thực hóa) trong memory.</li>
+<li>Khoảng <strong>90%</strong> thời gian không cần đụng RDD, nhưng hiểu RDD mới gỡ được vấn đề hiệu năng.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>DataFrame nói, SQL dịch, RDD làm.</strong></p>
+<h4 id="pandas-va-spark-dataframe">Pandas và Spark DataFrame</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Pandas</th>
+<th>Spark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mutable (sửa được)</td>
+<td>immutable</td>
+</tr>
+<tr>
+<td><code>pdf["y"] = pdf["x"]**2</code></td>
+<td><code>df2 = df.withColumn("y", col("x")**2)</code></td>
+</tr>
+<tr>
+<td>nằm trong RAM một máy</td>
+<td>phân tán, tính khi cần, lớn hơn cả tổng RAM cluster vẫn xử lý được</td>
+</tr>
+<tr>
+<td>tự đoán kiểu khi đọc CSV</td>
+<td><strong>không</strong> tự đoán</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>spark.createDataFrame(pdf)</code> đi sang Spark, <code>df.toPandas()</code> đi về (cẩn thận tràn memory).</p>
+<h3 id="38-deployment-trien-khai">3.8 Deployment (triển khai)</h3>
+<ul>
+<li><strong>Driver</strong> (chương trình điều khiển): giữ <strong>SparkSession</strong>, gửi lệnh.</li>
+<li><strong>Cluster manager</strong> (bộ quản lý cụm): boss, xếp lịch.</li>
+<li><strong>Executor</strong> (tiến trình thực thi): chạy trên worker, nơi <strong>task chạy thật</strong>.</li>
+<li>Tất cả chạy trên <strong>JVM</strong> (Java Virtual Machine), Spark viết bằng Scala. <strong>PySpark</strong> chỉ là lớp vỏ Python.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Đặc điểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Local</strong></td>
+<td>driver và executor chung <strong>một JVM, một máy</strong>. Để test, dev</td>
+</tr>
+<tr>
+<td><strong>Standalone</strong></td>
+<td>cluster manager riêng của Spark, executor trên các node. Lớp dùng nhiều nhất</td>
+</tr>
+<tr>
+<td><strong>YARN client</strong></td>
+<td>driver ngoài cluster</td>
+</tr>
+<tr>
+<td><strong>YARN cluster</strong></td>
+<td>driver chạy cùng YARN Application Master</td>
+</tr>
+<tr>
+<td><strong>Kubernetes</strong></td>
+<td>mỗi thứ chạy trong <strong>pod</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>CS544 chỉ dùng <strong>Local</strong> và <strong>Standalone</strong>.</p>
+<p class="tip"><strong>Mẹo:</strong> Python <strong>ra lệnh</strong>, JVM <strong>làm việc</strong>, và làm ở <strong>máy khác</strong>.</p>
+<p class="trap"><strong>Bẫy kinh điển:</strong> <code>spark.read.text("file.txt")</code> với file nằm trên <strong>local file system</strong> của notebook sẽ lỗi "file không tồn tại", vì <strong>executor ở container khác không thấy</strong>. Sửa: <code>hdfs dfs -cp</code> lên HDFS rồi đọc <code>hdfs://nn:9000/...</code>. Lỗi chỉ hiện khi gọi action như <code>take</code>.</p>
+<p class="tip"><strong>Mẹo:</strong> Cluster chỉ thấy <strong>ổ chung (HDFS)</strong>, không thấy ổ riêng của bạn.</p>
+<h4 id="sparksession-va-sparkcontext">SparkSession và SparkContext</h4>
+<pre><code class="language-python">spark = (SparkSession.builder.appName(&quot;cs544&quot;)
+         .master(&quot;spark://boss:7077&quot;)
+         .config(&quot;spark.executor.memory&quot;, &quot;512M&quot;)
+         .enableHiveSupport()
+         .getOrCreate())
+sc = spark.sparkContext
+</code></pre>
+<ul>
+<li>Đây là <strong>builder pattern</strong> (xây từng bước): các hàm chỉ cấu hình, <code>getOrCreate()</code> mới tạo. Chạy lại không tạo cái mới.</li>
+<li><strong>SparkSession</strong> (<code>spark</code>) cho DataFrame và SQL. <strong>SparkContext</strong> (<code>sc</code>) cho RDD.</li>
+<li>Port: <strong>7077</strong> là boss (master), <strong>4040</strong> là <strong>Spark UI</strong> (trang theo dõi).</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>7077 gọi sếp, 4040 xem camera.</strong></p>
+<h3 id="39-oc-va-ghi-du-lieu">3.9 Đọc và ghi dữ liệu</h3>
+<p>Kiểu chuỗi: cấu hình trước, hàm cuối mới làm.</p>
+<pre><code class="language-python">df = (spark.read.format(&quot;csv&quot;)
+      .option(&quot;header&quot;, True)
+      .option(&quot;inferSchema&quot;, True)
+      .load(&quot;hdfs://nn:9000/sf.csv&quot;))
+
+df.write.format(&quot;parquet&quot;).mode(&quot;overwrite&quot;).save(&quot;hdfs://nn:9000/sf.parquet&quot;)
+</code></pre>
+<ul>
+<li>Mặc định <strong>không có header</strong> (dòng tiêu đề bị coi là dữ liệu).</li>
+<li>Mặc định <strong>mọi cột là string</strong>. <code>inferSchema</code> (đoán kiểu) phải <strong>đọc cả file</strong>.</li>
+<li><code>spark.read.text</code> cho DataFrame <strong>một cột tên <code>value</code></strong>, mỗi dòng file một row.</li>
+<li>Đường dẫn đã tồn tại thì ghi báo lỗi. <code>overwrite</code> ghi đè, <code>ignore</code> im lặng bỏ qua.</li>
+<li>Output là <strong>thư mục</strong> gồm nhiều file <code>part-*</code> (mỗi task một file) và <code>_SUCCESS</code>.</li>
+</ul>
+<h4 id="schema-inference-bang-so-ang-nho">Schema inference (bảng số đáng nhớ)</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Cách đọc</th>
+<th>Số task, thời gian</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSV tự khai <code>.schema(...)</code></td>
+<td><strong>0 task</strong>, 0.04 s</td>
+<td>phải ghi kiểu bằng tay</td>
+</tr>
+<tr>
+<td>CSV <code>header</code></td>
+<td><strong>1 task</strong>, 0.3 s</td>
+<td>chỉ đọc dòng đầu, toàn string</td>
+</tr>
+<tr>
+<td>CSV <code>header</code> + <code>inferSchema</code></td>
+<td><strong>17 task</strong>, 33 s</td>
+<td>đọc <strong>cả file</strong></td>
+</tr>
+<tr>
+<td>Parquet</td>
+<td><strong>1 task</strong>, 0.2 s</td>
+<td>chỉ đọc thông tin schema</td>
+</tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Mẹo:</strong> <strong>Khai tay 0, header 1, đoán kiểu đọc hết.</strong> Parquet tự mang schema.</p>
+<h4 id="bien-oi-cot">Biến đổi cột</h4>
+<pre><code class="language-python">from pyspark.sql.functions import col, expr
+df.withColumn(&quot;station&quot;, expr(&quot;SUBSTRING(value, 0, 11)&quot;))
+df.select(expr(&quot;x+1&quot;).alias(&quot;y&quot;))
+df.select(expr(&quot;TO_DATE(`Call Date`, 'MM/dd/yyyy')&quot;).alias(&quot;date&quot;),
+          expr(&quot;UPPER(`Call Type`)&quot;).alias(&quot;type&quot;))
+</code></pre>
+<ul>
+<li><code>col("x") + 1</code> chỉ tạo <strong>Column</strong> (công thức), chưa tính.</li>
+<li>Tên cột có <strong>khoảng trắng</strong> phải bọc <strong>backtick</strong> <code>`</code>. Dùng nháy đơn thì Spark hiểu là chuỗi chữ.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Backtick là tên cột, nháy đơn là chữ.</strong></p>
+<h3 id="310-table-va-view-hive">3.10 Table và view (Hive)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Table</strong> (bảng)</th>
+<th><strong>View</strong> (khung nhìn)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bản chất</td>
+<td>file <strong>parquet trên HDFS</strong></td>
+<td><strong>query có tên</strong>, gần giống RDD</td>
+</tr>
+<tr>
+<td>Tạo</td>
+<td><code>df.write.saveAsTable("t")</code> (chậm, tốn chỗ)</td>
+<td><code>df.createOrReplaceTempView("v")</code> (tức thì)</td>
+</tr>
+<tr>
+<td>Query sau đó</td>
+<td>nhanh hơn</td>
+<td>tính lại mỗi lần</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Câu slide: tạo cái nào nhanh hơn? <strong>View</strong>. Tốn ít chỗ hơn? <strong>View</strong>. Sum cột nhanh hơn? <strong>Table</strong>.</li>
+<li><code>createTempView</code> <strong>báo lỗi</strong> nếu view đã có. <code>createOrReplaceTempView</code> thì thay.</li>
+<li><code>spark.sql("...")</code> trả về <strong>DataFrame</strong>.</li>
+<li><code>spark.sql("SHOW TABLES")</code> liệt kê <strong>cả table lẫn view</strong> (cần <code>.show()</code> để thấy).</li>
+<li><code>spark.table("tên")</code> lấy DataFrame từ table <strong>hoặc</strong> view.</li>
+<li>Table lưu ở <code>spark.sql.warehouse.dir</code>, demo là <code>hdfs://nn:9000/user/hive/warehouse</code>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Table là cơm hộp đã nấu, view là tờ công thức.</strong></p>
+<h3 id="311-distinct-group-window">3.11 DISTINCT, group, window</h3>
+<ul>
+<li><strong>DISTINCT</strong>: lấy giá trị không trùng. <code>SELECT DISTINCT area FROM calls</code>.</li>
+<li><strong>GROUP BY</strong> (gom nhóm): <strong>1 dòng output cho mỗi group</strong>.</li>
+<li><strong>Window function</strong> (hàm cửa sổ): chia <strong>partition theo SQL</strong>, <strong>giữ nguyên mọi dòng</strong>, thêm số liệu so với nhóm (ví dụ <code>row_number</code>, phần trăm).</li>
+</ul>
+<pre><code class="language-sql">SELECT area, CallNumber,
+       row_number() OVER (PARTITION BY area ORDER BY CallNumber) AS num
+FROM calls
+</code></pre>
+<p class="tip"><strong>Mẹo:</strong> <strong>GROUP BY thu gọn, window giữ nguyên.</strong></p>
+<p class="trap"><strong>Bẫy:</strong> Muốn lọc <code>num &lt;= 3</code> thì <strong>không dùng WHERE</strong> (chạy trước window), <strong>không dùng HAVING</strong> (chỉ cho GROUP BY). Phải <strong>lồng query</strong> hoặc <code>.where("num &lt;= 3")</code> của DataFrame sau <code>spark.sql(...)</code>.</p>
+<p><strong>Thứ tự nhớ:</strong> WHERE → GROUP BY → HAVING → window.</p>
+<p>Group nhiều tầng (ví dụ đếm theo ngày và battalion, rồi tính percentile theo battalion):</p>
+<ul>
+<li>SQL: <strong>nested query</strong> (truy vấn lồng).</li>
+<li>DataFrame: <strong>chuỗi</strong> <code>.groupby(...).count().groupby(...).agg(...)</code>.</li>
+</ul>
+<h3 id="312-join">3.12 JOIN</h3>
+<ul>
+<li><strong>Equi join</strong>: điều kiện <code>ON a.x = b.y</code>.</li>
+<li><strong>Inner join</strong>: chỉ giữ cặp khớp.</li>
+<li><strong>Left join</strong>: giữ <strong>mọi dòng bảng trái</strong>, không khớp thì cột phải là <strong>NULL</strong>.</li>
+<li><strong>Many-to-many</strong> (nhiều nhiều): mỗi giá trị khớp ra <strong>mọi tổ hợp</strong>.</li>
+</ul>
+<p>Ví dụ "khách nào không xem được buổi nào": <code>LEFT JOIN</code>, group theo khách, <code>HAVING COUNT(cột bên phải) = 0</code>.</p>
+<p>Demo: <code>COUNT(holiday)/COUNT(*)</code> sau left join ra phần trăm cuộc gọi rơi vào ngày lễ (khoảng 1.59%), vì <strong><code>COUNT(cột)</code> bỏ qua NULL</strong>, <code>COUNT(*)</code> đếm hết.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>COUNT(*) đếm dòng, COUNT(cột) đếm cái có thật.</strong></p>
+<h3 id="313-hash-partitioning">3.13 Hash partitioning</h3>
+<ul>
+<li><strong>Normal partitioning</strong> (chia thường): chia đều, dòng nào nằm đâu cũng được.</li>
+<li><strong>Hash partitioning</strong> (chia theo băm): <code>partition = hash(key) % số_partition</code>. <strong>Cùng key chắc chắn cùng partition</strong>. Một partition vẫn chứa được nhiều key.</li>
+</ul>
+<p>Cần khi muốn gom dữ liệu liên quan: GROUP BY, JOIN.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>Cùng key cùng nhà</strong>, nhưng một nhà có thể nhiều key.</p>
+<p class="trap"><strong>Bẫy:</strong> "Mỗi partition chỉ chứa một key" là <strong>sai</strong>.</p>
+<h3 id="314-ba-toi-uu-cho-group-by">3.14 Ba tối ưu cho GROUP BY</h3>
+<p>GROUP BY là <strong>wide</strong>, cần exchange (trao đổi qua mạng).</p>
+<p><strong>1. Partial aggregate</strong> (gộp trước một phần): mỗi task cộng sẵn trong partition của mình rồi mới gửi.
+<code>("A",1), ("A",2), ("B",4)</code> gửi thành <code>("A",3), ("B",4)</code>. Dùng được cho <code>sum</code>, <code>count</code>, <code>avg</code>.</p>
+<p class="tip"><strong>Mẹo:</strong> Đếm sẵn ở tổ rồi mới nộp lên lớp.</p>
+<p><strong>2. Partition coalescing</strong> (gộp partition nhỏ): <code>spark.sql.shuffle.partitions</code> mặc định <strong>200</strong>, cố định cho cả ứng dụng, thường quá nhiều. <strong>AQE</strong> (adaptive query execution, thực thi thích ứng) xem kích thước thật rồi gộp các partition nhỏ lại, ra <strong>dưới 200</strong>. Cấu hình: <code>spark.sql.adaptive.coalescePartitions.enabled</code>.</p>
+<p class="tip"><strong>Mẹo:</strong> <strong>200 hộp lưng chừng thì dồn lại cho đầy.</strong></p>
+<p><strong>3. Bucketing</strong> (chia sẵn khi ghi file):</p>
+<pre><code class="language-python">df.write.bucketBy(10, &quot;CallType&quot;).mode(&quot;overwrite&quot;).saveAsTable(&quot;calls_by_type&quot;)
+</code></pre>
+<ul>
+<li>Dữ liệu đã chia theo hash ngay trên file, nên GROUP BY theo cột đó <strong>bỏ được exchange</strong>.</li>
+<li>Chỉ <strong>một cách bucket cho mỗi table</strong>, chọn cột theo query sẽ chạy.</li>
+<li><strong>Partitioning</strong> nói về RDD trong memory, <strong>bucketing</strong> nói về file.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Xếp tủ sẵn thì khỏi phải soạn lại.</strong></p>
+<h4 id="oc-explain">Đọc explain()</h4>
+<pre><code>AdaptiveSparkPlan
++- HashAggregate        (gộp cuối)
+   +- Exchange          (shuffle, hashpartitioning(CallType, 200))
+      +- HashAggregate  (partial_count)
+         +- Scan parquet
+</code></pre>
+<ul>
+<li>Đọc <strong>từ dưới lên</strong>.</li>
+<li>Thấy <code>Exchange</code> là có <strong>network shuffle</strong>.</li>
+<li>Với bảng đã bucket, plan <strong>không còn <code>Exchange</code></strong>.</li>
+</ul>
+<h3 id="315-hai-thuat-toan-join-phan-tan-rat-hay-thi">3.15 Hai thuật toán JOIN phân tán (rất hay thi)</h3>
+<h4 id="bhj-broadcast-hash-join">BHJ: Broadcast Hash Join</h4>
+<ol>
+<li><strong>Broadcast</strong>: gửi <strong>bảng nhỏ</strong> đến <strong>mọi máy</strong> tham gia, nạp thành <strong>hash table</strong> (dict) trong memory.</li>
+<li><strong>Hash join</strong>: mỗi task duyệt partition của bảng lớn và tra dict. <strong>Bảng lớn không đi qua mạng</strong>.</li>
+</ol>
+<p>Tốt khi: một bảng nhỏ hơn nhiều, <strong>vừa memory</strong> dạng hash table, và số máy không quá nhiều.</p>
+<h4 id="smj-shuffle-sort-merge-join">SMJ: Shuffle Sort Merge Join</h4>
+<ol>
+<li><strong>Shuffle</strong>: hash partition <strong>cả hai bảng</strong> theo cột join, đưa cặp partition cùng key về cùng executor.</li>
+<li><strong>Sort</strong> trong từng partition.</li>
+<li><strong>Merge</strong>: hai con trỏ đi song song và ghép.</li>
+</ol>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Qua mạng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BHJ</strong></td>
+<td>chỉ bảng nhỏ, nhưng khoảng <strong>N lần</strong> (N = số máy)</td>
+</tr>
+<tr>
+<td><strong>SMJ</strong></td>
+<td><strong>mỗi bảng khoảng 1 lần</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Tính nhanh: BHJ khoảng N × nhỏ, SMJ khoảng lớn + nhỏ. Cái nào bé hơn thì thắng.</p>
+<pre><code class="language-python">calls.join(holidays.hint(&quot;merge&quot;), calls[&quot;CallDate&quot;] == holidays[&quot;date&quot;], &quot;inner&quot;).explain()
+</code></pre>
+<ul>
+<li>Mặc định bảng tí hon thì plan có <code>BroadcastExchange</code> và <code>BroadcastHashJoin</code>.</li>
+<li><code>hint("merge")</code> ép thành <code>SortMergeJoin</code>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>BHJ: Bé thì phát cho cả làng. SMJ: cả hai cùng dọn nhà, xếp hàng, rồi mới ghép.</strong></p>
+<h2 id="phan-4-spark-mllib">PHẦN 4: Spark MLlib</h2>
+<h3 id="41-khai-niem-ml">4.1 Khái niệm ML</h3>
+<ul>
+<li><strong>Supervised</strong> (có giám sát): đoán output từ input. <strong>Unsupervised</strong> (không giám sát): tìm quy luật. <strong>Reinforcement</strong> (tăng cường): hành động để nhận thưởng.</li>
+<li><strong>Classification</strong> (phân loại): đoán nhãn A, B, C. <strong>Regression</strong> (hồi quy): đoán số.</li>
+<li>Chia dữ liệu ngẫu nhiên: <strong>train</strong> (fit các model), <strong>validation</strong> (chọn model thắng), <strong>test</strong> (đo model đã chọn).</li>
+<li><strong>Overfitting</strong> (học vẹt): tốt trên train, kém trên validation và test.</li>
+<li>Model thắng thường kém hơn một chút trên test, vì nó được chọn nhờ hợp (một phần do may) với validation.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Train để học, validation để chọn, test để chấm.</strong></p>
+<h3 id="42-api-cua-spark-khac-scikit-learn">4.2 API của Spark (khác scikit-learn)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>scikit-learn</th>
+<th>Spark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>mutable, <code>fit</code> sửa chính nó</td>
+<td>immutable, <code>fit</code> <strong>trả object mới</strong></td>
+</tr>
+<tr>
+<td>Dự đoán</td>
+<td><code>predict(X)</code></td>
+<td><code>transform(df)</code></td>
+</tr>
+<tr>
+<td>Input</td>
+<td>X, y riêng</td>
+<td><strong>một DataFrame</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Estimator</strong> (bộ ước lượng): model <strong>chưa fit</strong>, có <code>.fit()</code>.</li>
+<li><strong>Transformer</strong> (bộ biến đổi): có <code>.transform()</code>, trả DataFrame gốc <strong>thêm cột</strong>. Model đã fit là transformer (thêm cột prediction).</li>
+<li>Tên lớp kết thúc bằng <strong><code>Model</code></strong> là đã fit: <code>DecisionTreeRegressor</code> chưa fit, <code>DecisionTreeRegressionModel</code> đã fit.</li>
+<li>Chỉ nhận <strong>một cột features</strong> dạng vector, dùng <strong>VectorAssembler</strong> để gộp nhiều cột:</li>
+</ul>
+<pre><code class="language-python">va = VectorAssembler(inputCols=[&quot;x1&quot;, &quot;x2&quot;], outputCol=&quot;features&quot;)
+dt = DecisionTreeRegressor(featuresCol=&quot;features&quot;, labelCol=&quot;y&quot;)
+</code></pre>
+<ul>
+<li><strong>Pipeline</strong> (dây chuyền): nhiều stage, cuối là estimator. <code>p.fit(df)</code> ra <strong>PipelineModel</strong>, toàn <strong>transformer</strong>.</li>
+<li><code>pyspark.ml</code> dựa trên <strong>DataFrame</strong>, <code>pyspark.mllib</code> dựa trên <strong>RDD</strong>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>Estimator fit ra Transformer</strong> (E đẻ ra T). <strong>Có chữ Model là đã học xong.</strong></p>
+<h3 id="43-decision-tree-cay-quyet-inh">4.3 Decision tree (cây quyết định)</h3>
+<ul>
+<li>Như <strong>if/else lồng nhau</strong>. Dòng mới rơi vào lá nào thì đoán theo các dòng trong lá đó.</li>
+<li><strong>Impurity</strong> (độ lẫn tạp), ví dụ variance: đo nhãn trong lá khác nhau cỡ nào. Chọn split <strong>giảm impurity nhiều nhất</strong>.</li>
+<li>Dừng khi: đạt <strong>max height</strong>, node còn ít hơn <strong>số dòng tối thiểu</strong>, hoặc <strong>prune</strong> (tỉa) sau.</li>
+<li>Cây quá chi tiết dễ <strong>overfit</strong>.</li>
+<li><strong>Ensemble</strong> (tập hợp mô hình cùng bỏ phiếu): <strong>random forest</strong>, <strong>gradient boosted trees</strong>. Spark train nhiều cây <strong>song song</strong> được.</li>
+<li>Tree vẫn mạnh trên <strong>tabular data</strong> (dữ liệu bảng) so với deep learning.</li>
+<li>Trong bộ nhớ: <strong>sort theo từng cột</strong>, rồi tính impurity cho mọi điểm cắt trong <strong>một lượt</strong>.</li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> Chọn câu hỏi làm hai nhóm <strong>thuần nhất nhất</strong>.</p>
+<h3 id="44-planet">4.4 PLANET</h3>
+<p><strong>PLANET</strong> = Parallel Learner for Assembling Numerous Ensemble Trees. Ban đầu viết bằng MapReduce, Spark <code>DecisionTreeRegressor</code> và <code>DecisionTreeClassifier</code> dùng nó.</p>
+<ul>
+<li><strong>Equi-depth histogram</strong> (biểu đồ đều số mẫu): mỗi bucket chứa <strong>số điểm gần bằng nhau</strong>, độ rộng có thể khác nhau.</li>
+<li><code>dt.setMaxBins(N)</code>: N bucket nên tối đa <strong>N − 1</strong> điểm cắt mỗi feature. N phải lớn hơn số giá trị duy nhất lớn nhất của cột categorical.</li>
+<li><strong>Node lớn:</strong> <strong>không di chuyển dòng dữ liệu</strong>, mỗi partition chỉ xuất <strong>thống kê</strong> (left no, left yes, right no, right yes) rồi shuffle thống kê để cộng lại.</li>
+<li><strong>Node nhỏ:</strong> hash partition để đưa dòng về một worker, xây cả cây con <strong>trong memory</strong>.</li>
+<li>Các node khác nhau split <strong>song song</strong> được.</li>
+<li><strong>Node của cây không phải node của cluster.</strong></li>
+</ul>
+<p class="tip"><strong>Mẹo:</strong> <strong>To thì gửi số liệu, nhỏ thì gửi dòng.</strong></p>
+<h2 id="phan-5-on-10-phut-truoc-gio-thi">PHẦN 5: Ôn 10 phút trước giờ thi</h2>
+<h3 id="con-so">Con số</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Thứ</th>
+<th>Số</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Block size trong demo</td>
+<td>128 MB</td>
+</tr>
+<tr>
+<td>Replication mặc định</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Heartbeat (ví dụ)</td>
+<td>3 giây</td>
+</tr>
+<tr>
+<td>NameNode RPC / WebHDFS</td>
+<td>9000 / 9870</td>
+</tr>
+<tr>
+<td>Spark master / UI</td>
+<td>7077 / 4040</td>
+</tr>
+<tr>
+<td>Shuffle partitions mặc định</td>
+<td>200</td>
+</tr>
+<tr>
+<td>JVM object phình</td>
+<td>2 đến 5 lần</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="viet-tat">Viết tắt</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Viết tắt</th>
+<th>Đầy đủ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GFS</td>
+<td>Google File System</td>
+</tr>
+<tr>
+<td>HDFS</td>
+<td>Hadoop Distributed File System</td>
+</tr>
+<tr>
+<td>RDD</td>
+<td>Resilient Distributed Dataset</td>
+</tr>
+<tr>
+<td>BHJ</td>
+<td>Broadcast Hash Join</td>
+</tr>
+<tr>
+<td>SMJ</td>
+<td>Shuffle Sort Merge Join</td>
+</tr>
+<tr>
+<td>AQE</td>
+<td>Adaptive Query Execution</td>
+</tr>
+<tr>
+<td>LRU</td>
+<td>Least Recently Used</td>
+</tr>
+<tr>
+<td>PLANET</td>
+<td>Parallel Learner for Assembling Numerous Ensemble Trees</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="12-cau-bay">12 câu bẫy</h3>
+<ol>
+<li>Dữ liệu có qua NameNode không? <strong>Không.</strong></li>
+<li>Ghi 4 MB, replication 5, client gửi bao nhiêu? <strong>4 MB.</strong></li>
+<li>Đọc 1 MB file 3x, đọc disk bao nhiêu? <strong>1 MB.</strong></li>
+<li>Replication và block size đặt theo gì? <strong>Theo file.</strong></li>
+<li>Số file output của MapReduce? <strong>Số reducer.</strong></li>
+<li><code>map</code> bao nhiêu lần, <code>reduce</code> bao nhiêu lần? <strong>Số dòng, số key.</strong></li>
+<li><code>df.groupby().count()</code> là gì? <strong>Transformation.</strong></li>
+<li>Lỗi chia cho 0 trong <code>map</code> hiện lúc nào? <strong>Lúc gọi action.</strong></li>
+<li><code>cache()</code> có lưu ngay không? <strong>Không.</strong></li>
+<li>Seed có đảm bảo giống nhau mãi không? <strong>Không, phụ thuộc partition.</strong></li>
+<li>Đọc file local trên Standalone cluster? <strong>Lỗi, executor không thấy.</strong></li>
+<li>Bảng nhỏ join bảng khổng lồ dùng gì? <strong>BHJ.</strong></li>
+</ol>
+<h3 id="mot-cau-cho-moi-phan">Một câu cho mỗi phần</h3>
+<ul>
+<li><strong>HDFS:</strong> cắt để chứa, nhân để sống, NameNode chỉ đường, DataNode giao hàng.</li>
+<li><strong>MapReduce:</strong> map gắn key, shuffle gom key, reduce gộp.</li>
+<li><strong>Spark:</strong> viết công thức trước, đến action mới nấu.</li>
+<li><strong>Hiệu năng:</strong> bớt shuffle, chọn đúng partition, cache cái dùng lại.</li>
+</ul></article>
+<a class="top" href="#top">Lên đầu</a>
+</main></body></html>
