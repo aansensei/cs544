@@ -1764,6 +1764,62 @@ Follower 2 (in-sync): A B C D
 </tr>
 </tbody>
 </table></div>
+<h4 id="ba-oan-code-hay-ra-quiz-4">Ba đoạn code hay ra (Quiz 4)</h4>
+<p>Cả ba đều đếm trong memory rồi ghi <code>counts</code> ra file. Chỉ khác <strong>offset được lưu lúc nào</strong>.</p>
+<p><strong>Đoạn 1: <code>commit()</code> trước khi xử lý. Đáp án: có thể SÓT, không đếm đôi.</strong></p>
+<pre><code class="language-python">while True:
+    batch = consumer.poll(1000)
+    consumer.commit()               # đánh dấu &quot;đọc xong&quot; khi chưa làm gì
+    for topic, msgs in batch.items():
+        for msg in msgs:
+            update_counts(counts, msg)
+    save_counts_file(counts)
+</code></pre>
+<p>Sập trong vòng <code>for</code>: offset đã nhảy qua batch, file chưa có batch đó. Khởi động lại đọc batch sau, <strong>batch này mất</strong>.</p>
+<p><strong>Đoạn 2: auto commit. Đáp án: có thể ĐẾM ĐÔI, không sót.</strong></p>
+<pre><code class="language-python">consumer = KafkaConsumer(..., enable_auto_commit=True,
+                         auto_commit_interval_ms=5000)
+while True:
+    batch = consumer.poll(1000)
+    for topic, msgs in batch.items():
+        for msg in msgs:
+            update_counts(counts, msg)
+    save_counts_file(counts)        # file đi trước, offset đi sau
+</code></pre>
+<p>Sập sau khi ghi file nhưng chưa tới đợt commit: file <strong>đã có</strong> batch, offset còn <strong>cũ</strong>. Khởi động lại đọc lại, <strong>cộng hai lần</strong>.</p>
+<p><strong>Đoạn 3: lưu <code>counts</code> và offset chung một file. Đáp án: EXACTLY ONCE.</strong></p>
+<pre><code class="language-python">while True:
+    batch = consumer.poll(1000)
+    for topic, msgs in batch.items():
+        for msg in msgs:
+            update_counts(counts, msg)
+    save_counts_and_offsets_file(counts, consumer)   # một lần ghi atomic
+</code></pre>
+<p>Khởi động lại: đọc file, rồi <code>seek</code> tới offset đã lưu. Hai thứ <strong>cùng có hoặc cùng không</strong>, nên không sót, không trùng.</p>
+<p><strong>Cách làm 5 giây:</strong> xem <strong>offset</strong> và <strong>kết quả</strong>, cái nào được lưu trước.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Lưu trước</th>
+<th>Kết luận</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>offset trước</td>
+<td><strong>sót</strong></td>
+</tr>
+<tr>
+<td>kết quả trước</td>
+<td><strong>trùng</strong></td>
+</tr>
+<tr>
+<td>cùng một lúc</td>
+<td><strong>đúng một lần</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p class="trap"><strong>Bẫy:</strong> <code>demo.ipynb</code> Kafka <strong>không</strong> có <code>commit</code>. Code này nằm ở slide Kafka Reliability và đề Quiz 4.</p>
 <p class="tip"><strong>Mẹo:</strong> <strong>Commit trước thì sót, commit sau thì trùng, ghi chung thì chuẩn.</strong></p>
 <h3 id="616-demo-kafka">6.16 Demo Kafka</h3>
 <ul>
